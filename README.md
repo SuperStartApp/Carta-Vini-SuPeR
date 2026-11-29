@@ -37,6 +37,14 @@ Entrambi i file contengono lo stesso URL HTTPS canonico usato dal gestionale, co
 
 Il collaudo manuale è approvato, incluse la scansione da smartphone, l'apertura della carta sul dominio ufficiale da rete mobile e il download. Gli artefatti e i ristoranti dimostrativi appartengono al solo ambiente isolato di collaudo.
 
+## SuPeR Print Studio · Fasi 6.1 e 6.2
+
+Nella scheda ristorante, aprire **Print Studio**, selezionare Carta vini, Vini al calice, Menù o Drink List e scegliere la lingua. **Scarica PDF** genera un A4 verticale singolo o combinato. Il documento usa i dati aggiornati al momento del download. Le sezioni vuote o nascoste vengono omesse. Il download è riservato agli amministratori SuPeR.
+
+Descrizioni, abbinamenti e QR pubblico sono facoltativi. Gli allergeni registrati e la legenda compaiono sempre quando pertinenti. L’inglese usa i testi italiani dove manca una traduzione. I titoli personalizzati valgono per il singolo download. Le bozze sono riconoscibili anche in inglese e vengono generate senza QR pubblico. Un logo PNG o JPEG non raggiungibile o incompatibile viene omesso e segnalato.
+
+Per un PDF combinato, **Inizia ogni sezione su una nuova pagina** è facoltativa e inizialmente disattivata. La legenda allergeni segue i contenuti nell’ultima sezione e usa lo spazio disponibile. Gli abbinamenti disponibili sono raccolti sotto una breve etichetta nella lingua del documento.
+
 ## SuPeR Smart Service
 
 ### Fase 5.5 · Smart Pairing
@@ -176,3 +184,7 @@ Importare [Carta-Vini-SuPeR](https://github.com/SuperStartApp/Carta-Vini-SuPeR) 
 L'URL pubblico in produzione deve essere un'origine HTTPS stabile, con eventuale slash finale. Se manca o è invalido, il tab **Link pubblico** mostra l'errore di configurazione e rende indisponibili le due azioni. La variabile si applica ai nuovi deploy. [Ambienti Vercel e variabili](https://vercel.com/docs/environment-variables)
 
 Consultare [PROJECT.md](PROJECT.md) per le scelte di schema e [STATUS.md](STATUS.md) per lo stato effettivo.
+
+## Print Studio · Rilascio e manutenzione
+
+Print Studio 6.1 e 6.2 hanno superato il collaudo manuale. Per verificare un rilascio, scaricare una carta singola e un combinato con un account SuPeR e controllare disponibilità, allergeni, QR e logo.

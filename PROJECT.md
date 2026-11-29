@@ -1,5 +1,19 @@
 # SuPeR Wine & Menu
 
+## Print Studio 6.1 e 6.2
+
+Il tab Print Studio invia `POST /admin/print` al runtime Node.js. L’handler verifica la sessione SuPeR e risponde con un allegato `application/pdf` privato, `no-store`. Per un ristorante pubblicato legge la scheda e `swm_public_menu`. Per una bozza riusa il lettore paginato di Export Studio, filtra le assegnazioni disponibili e marca il documento come bozza. La generazione non effettua letture per singola referenza.
+
+Modello dati, opzioni e template sono separati. Il template 6.1 usa React-pdf 4.9.2, font PDF standard, italiano e A4 verticale. Un blocco indivisibile include la referenza e gli eventuali nuovi titoli, così la paginazione li sposta insieme. Il PDF è prodotto in memoria e il download ha un limite di 4.000.000 byte. Nessuna archiviazione, modifica SQL o variabile d’ambiente aggiuntiva.
+
+La prima pagina usa un’intestazione centrata. Le successive riprendono il nome del locale, il titolo e i livelli di raggruppamento che proseguono. L’ordine di stampa mantiene le categorie del locale, con Italia prima delle nazioni estere e regioni italiane secondo lo standard SuPeR. Il template usa il layout di pagina di React-pdf 4.9.2 e ricava il contesto dal primo blocco impaginato. Ricontrollare la struttura dei blocchi e i PDF multipagina in caso di aggiornamento della libreria.
+
+La fase 6.2 usa lo stesso template per tutte le sezioni, una lingua per documento, titoli personalizzabili per download, descrizioni, Smart Pairing e QR ufficiale facoltativi. Calici e Drink rispettano le impostazioni di visibilità. Le modalità degli abbinamenti usano disponibilità e prezzi correnti, indipendentemente dalla visibilità del tab Calici. Le informazioni sugli allergeni registrati sono sempre incluse con una legenda unica e l’avvertenza pubblica. Le bozze usano le letture paginate, con le stesse regole di disponibilità e senza QR. Il pannello indica lo stato di elaborazione e le sezioni omesse.
+
+Il logo viene caricato una volta prima del rendering, in memoria, via HTTPS da un host IPv4 pubblico senza redirect. Sono accettati PNG e JPEG fino a 512 kB e un milione di pixel. Sharp 0.35.5, già presente nella dipendenza Next.js, è dichiarato direttamente per decodificare e normalizzare il raster in PNG prima di passarlo al renderer. Se il logo è assente o il caricamento fallisce, il documento resta utilizzabile. Il QR vettoriale deriva dalla matrice di QR Studio. Per il testo di accento il colore deve avere un contrasto di almeno 7:1 con il bianco. Il bordeaux del template è il colore di riserva.
+
+L’interruzione pagina facoltativa si applica prima della seconda sezione effettivamente stampata e delle successive. La legenda allergeni usa una composizione compatta a fine documento, con il titolo accoppiato alla prima voce e senza interruzione forzata. Con le descrizioni disattivate si riducono solo le distanze tra i gruppi.
+
 ## Prodotto
 
 SuPeR mantiene un unico catalogo vini e gestisce carta vini e menù di più ristoranti. Il ristoratore riceve un link pubblico basato sullo slug e il relativo QR scaricabile. L'amministrazione rimane centralizzata.
@@ -126,3 +140,7 @@ Le tabelle usano RLS. Per il gestionale, Supabase Auth riconosce gli amministrat
 `swm_public_menu(restaurant_slug)` è la RPC approvata di sola lettura con proiezione esplicita. Restituisce `null` per slug inesistente o in bozza. Per un ristorante pubblicato restituisce `restaurant`, `wine_categories` ordinate, `wines` e `menu` con le categorie ordinate e i relativi piatti. Ogni vino riporta `category_id` e le anagrafiche pubbliche di nazione, regione e cantina per filtraggio e raggruppamento. La risposta include soltanto vini e piatti disponibili, categorie popolate e abbinamenti a vini pubblicabili. Gli abbinamenti riportano gli ID dei vini e l'interfaccia recupera gli importi dalla stessa carta. La funzione esclude i prezzi indicativi e la regione di riferimento della cantina. Ha `search_path` vuoto, qualifica le tabelle con lo schema e l'accesso anonimo alle tabelle è revocato.
 
 La chiave RPC `cocktails` espone i dati pubblici della Drink List. La lista è vuota quando `swm_restaurants.cocktail_enabled` è falso, valore predefinito, o quando mancano bevande disponibili. Il flag agisce sulla visibilità e conserva i dati.
+
+## Print Studio · Rilascio e manutenzione
+
+Dopo aggiornamenti a React-pdf o Sharp, verificare nuovamente i PDF da 100, 500 e 1.000 referenze. Confrontare completezza, testatine, durata, memoria, dimensioni e fallback del logo. Se il file supera 4 MB, scaricare le sezioni separatamente o disattivare le descrizioni.

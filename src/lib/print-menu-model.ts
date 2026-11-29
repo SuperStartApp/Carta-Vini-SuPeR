@@ -1,0 +1,64 @@
+import type { PublicMenu } from "../components/public-wine-list";
+import type { Allergen, PublicDish } from "./menu";
+import { printLabels, type PrintOptions, type PrintSection } from "./print-wine-options";
+import { printTranslation, printWineList, type PrintWine } from "./print-wine-model";
+
+export const printCopy = {
+  it: { combined: "Carta del ristorante", draft: "Bozza", bottle: "Bottiglia", glass: "Calice", allergens: "Allergeni",
+    legend: "Legenda allergeni", suggested: "Abbinamenti consigliati", qr: "Carta digitale", warning: "In caso di allergie o intolleranze, chiedi al personale ulteriori informazioni e verifica il rischio di contaminazioni crociate." },
+  en: { combined: "Restaurant menu", draft: "Draft", bottle: "Bottle", glass: "Glass", allergens: "Allergens",
+    legend: "Allergen guide", suggested: "Suggested wine pairings", qr: "Digital menu", warning: "If you have an allergy or intolerance, ask our staff for more information and to check the risk of cross-contact." },
+} as const;
+
+export type PrintMenu = { restaurant: string; draft: boolean; title: string; rows: PrintWine[]; accent: string;
+  omitted: PrintSection[]; logo?: Buffer; qr?: { url: string; size: number; dark: number[] } };
+
+export function printMenu(source: PublicMenu, options: PrintOptions, flags: { draft: boolean; drinks: boolean; glass: boolean }, accent: string): PrintMenu {
+  const language = options.language;
+  const translations = printCopy[language];
+  const label = (section: PrintSection) => options.titles[section] || printLabels[language][section];
+  const t = (it: string | null | undefined, en: string | null | undefined) => printTranslation(it,en,language);
+  const prices = new Intl.NumberFormat(language === "it" ? "it-IT" : "en-IE", { style: "currency", currency: "EUR" });
+  const wines = new Map(source.wines.map(wine => [wine.id,wine]));
+  const allergens = new Map<number, Allergen>();
+  const pairings = (dish: PublicDish) => options.pairings ? (dish.pairings ?? []).flatMap(({ wine_id,mode }) => {
+    const wine = wines.get(wine_id);
+    if (!wine || (mode === "glass" && !(wine.glass_price && wine.glass_price > 0))) return [];
+    const parts = [mode !== "glass" && `${translations.bottle} ${prices.format(wine.bottle_price)}`,
+      mode !== "bottle" && wine.glass_price && wine.glass_price > 0 && `${translations.glass} ${prices.format(wine.glass_price)}`];
+    return [`${wine.name} · ${parts.filter(Boolean).join(" · ")}`];
+  }) : undefined;
+  const rowsFor = (section: PrintSection): PrintWine[] => {
+    if (section === "wines" || section === "glass") {
+      if (section === "glass" && !flags.glass) return [];
+      return printWineList(source.restaurant.name,flags.draft,source.wine_categories ?? [],
+        section === "glass" ? source.wines.filter(w => (w.glass_price ?? 0) > 0) : source.wines,
+        { language, glass: section === "glass", descriptions: options.descriptions }).wines;
+    }
+    if (section === "drinks" && !flags.drinks) return [];
+    const categories = section === "menu" ? source.menu : (source.cocktails ?? []).map(category => ({ ...category, dishes: category.cocktails }));
+    return (categories ?? []).flatMap(category => category.dishes.map((item,i) => {
+      const ids = [...new Set(item.allergens.map(allergen => { allergens.set(allergen.id,allergen); return allergen.id; }))].sort((a,b) => a-b);
+      const name = t(category.name_it,category.name_en);
+      return { id: item.id, name: t(item.name_it,item.name_en), details: "", price: prices.format(item.price),
+        headings: i === 0 ? [{ level: "category", text: name }] : [], continuation: i === 0 ? "" : name,
+        description: options.descriptions ? t(item.description_it,item.description_en) : undefined,
+        allergens: ids.length ? `${translations.allergens} ${ids.join(", ")}` : undefined,
+        pairings: "paired_wine_ids" in item ? pairings(item as PublicDish) : undefined };
+    }));
+  };
+  const sections = options.sections.map(section => ({ section, rows: rowsFor(section) }));
+  const present = sections.filter(section => section.rows.length);
+  const rows: PrintWine[] = present.flatMap(({ section, rows }, sectionIndex) => rows.map((row,i) => ({ ...row, id: `${section}-${row.id}`,
+    headings: i === 0 && present.length > 1 ? [{ level: "section" as const, text: label(section) },...row.headings] : row.headings,
+    pageBreak: options.separatePages && sectionIndex > 0 && i === 0,
+    continuation: [present.length > 1 && i > 0 && label(section),row.continuation].filter(Boolean).join(" · "),
+  })));
+  const legend = [...allergens.values()].sort((a,b) => a.id-b.id);
+  rows.push(...legend.map((allergen,i): PrintWine => ({ id: `allergen-${allergen.id}`, price: "",
+    name: `${allergen.id}. ${t(allergen.name_it,allergen.name_en)}`, details: t(allergen.description_it,allergen.description_en),
+    headings: i === 0 ? [{ level: "legend", text: translations.legend }] : [], continuation: i ? translations.legend : "", legend: true })));
+  if (legend.length) rows.push({ id: "allergen-advisory", name: "", details: translations.warning, price: "", headings: [], continuation: translations.legend, legend: true });
+  return { restaurant: source.restaurant.name, draft: flags.draft, title: present.length === 1 ? label(present[0].section) : translations.combined,
+    rows, accent, omitted: sections.filter(section => !section.rows.length).map(({ section }) => section) };
+}

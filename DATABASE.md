@@ -56,3 +56,7 @@ Export Studio usa le tabelle e relazioni esistenti con i permessi amministrativi
 Con la 5.5, `swm_service_save_pairing_modes` estende la scrittura operativa con gli array delle modalità attese e desiderate. La firma precedente `swm_service_save_pairings` resta disponibile. Le letture operative includono l’idoneità al calice. Nei nuovi eventi `pairings`, `previous_state` e `new_state` contengono un oggetto JSON testuale con gli array `vini` e `modalita`. Le righe storiche restano leggibili e conservano il formato originario.
 
 Le letture di Export Studio usano intervalli da 500 righe con ordinamento deterministico. Il limite `Max Rows` di PostgREST sul progetto ufficiale è 1.000, come verificato dall’amministratore. Una destinazione deve mantenere un limite di almeno 500 per evitare pagine abbreviate interpretate come fine dati.
+
+## Print Studio · Rilascio e manutenzione
+
+Print Studio usa `swm_public_menu` e i metadati del ristorante per le carte pubblicate. Le bozze riusano le letture amministrative paginate. Nel trasferimento preservare prezzi, disponibilità, ordine, lingue, allergeni e `serving_mode` degli abbinamenti. Nessun nuovo oggetto SQL.

@@ -1,8 +1,21 @@
 # Stato del progetto
 
+## Fase 6.2 · Print Studio B semplificata
+
+- Collaudo manuale definitivo e pubblicazione delle fasi 6.1 e 6.2 approvati. Sezioni singole o combinate, IT/EN, logo e colori, titoli per download, descrizioni, legenda, Smart Pairing e QR. Nessuna migrazione o nuova variabile d’ambiente. Inventory, Margins, Analytics e Wine Intelligence in standby.
+- In Chrome con dati e host logo simulati, verificati PDF singoli e combinati, lingua, fallback, prezzi, allergeni, modalità Smart Pairing, visibilità, bozza, risposta al logo non raggiungibile e rifiuto anonimo e Smart Service. QR decodificato dal PDF rasterizzato. Verificato il download XLSX esistente.
+- Campioni da 100, 500 e 1.000 referenze completi, con 7, 29 e 56 pagine generate in 0,68 s, 1,27 s e 1,97 s dal clic al download nella build locale. Picco cumulativo di memoria residente del processo Next.js di circa 421 MiB durante la sequenza. Verifica Vercel in attesa di autorizzazione.
+- Ultima rifinitura verificata. Interruzione facoltativa tra le sezioni, legenda compatta a fine documento, etichetta abbinamenti IT/EN e allergeni corretti nei soli dati di prova. Nuovi campioni completi da 100, 500 e 1.000 referenze, in 7, 29 e 55 pagine e 0,53 s, 1,32 s e 2,05 s. Picco cumulativo di circa 393 MiB di memoria residente Next.js. Verificati 3 casi logo accettati e 19 rifiutati con DNS e trasporto simulati e Sharp reale. Audit npm delle dipendenze di produzione senza vulnerabilità segnalate.
+
+## Fase 6.1 · Print Studio
+
+- Motore e grafica approvati. Primo PDF Carta vini in italiano, A4 verticale, con download amministrativo su richiesta tramite React-pdf 4.9.2. Nessuna modifica a schema, RPC, ambiente o Auth.
+- Collaudo dalla build Next.js locale con dati isolati. Campioni da 100, 500 e 1.000 referenze completi, con rispettivamente 7, 29 e 56 pagine e circa 14, 53 e 101 kB. Tempi osservati dal clic al download di 0,93 s, 5,74 s e 19,00 s. Verificati prezzi, margini, numerazione e assenza di schede spezzate. Controllati il rifiuto del download anonimo e Smart Service e l’esclusione dei vini sospesi dalla bozza. Compatibilità Vercel da verificare dopo autorizzazione, in particolare per le carte lunghe.
+- Rifinitura grafica collaudata in locale. Intestazione principale centrata, testatina con contesto nelle pagine seguenti, cantine più evidenti, prezzi e dati della referenza più leggibili, nomi senza sillabazione automatica. Confermati ordine geografico, tutte le 1.600 referenze e paginazione invariata. Campioni rigenerati da circa 23, 97 e 189 kB in 0,79 s, 1,44 s e 2,23 s dal clic al download.
+
 ## Fase 5.5 · Smart Pairing
 
-- Pubblicata con `6b83f13` e deploy Vercel riuscito. Collaudo manuale approvato. L’amministratore ha installato `20261128000000_swm_smart_pairing.sql` sul Supabase ufficiale e confermato 6/6 controlli post-installazione. Print Studio, Inventory, Margins, Analytics e Wine Intelligence in standby.
+- Pubblicata con `6b83f13` e deploy Vercel riuscito. Collaudo manuale approvato. L’amministratore ha installato `20261128000000_swm_smart_pairing.sql` sul Supabase ufficiale e confermato 6/6 controlli post-installazione.
 - Le tre carte canoniche rispondono HTTP 200 senza redirect. La RPC pubblica restituisce cinque abbinamenti Bottiglia per Wine Art, due per il Gallo e nessuno per il Virgilio. In Chrome verificati a campione i prezzi Bottiglia e il ritorno al piatto. Verificati anche i tab Calici e Drink List dove presenti. Calice ed Entrambi restano collaudati in isolamento poiché assenti dai dati pubblici osservati.
 - Le RPC operative di lettura, salvataggio 5.5 e salvataggio legacy negano l’accesso anonimo con HTTP 401. Entrambi i login sono raggiungibili, le rotte riservate rimandano al login corretto e il POST di export anonimo restituisce HTTP 403. Restano eventuali controlli autenticati in sola lettura sui selettori e sulle colonne del workbook.
 - In PostgreSQL isolato, 6/6 controlli strutturali. Verificati default Bottiglia, modalità miste, sospensione e riattivazione, prezzi aggiornati, revoca, isolamento, storico e conflitti sulla sola modalità.

@@ -22,6 +22,14 @@ Le RPC degli abbinamenti applicano sessione, credenziali, membership, area e per
 
 La 5.5 applica gli stessi controlli a `swm_service_save_pairing_modes` e verifica la mescita sulle assegnazioni bloccate durante il salvataggio. Gli abbinamenti conservati possono mantenere una modalità temporaneamente non pubblicabile. Le modifiche concorrenti effettuate dalla nuova app confrontano anche le modalità. La firma legacy conserva la modalità del vino già abbinato.
 
+## Print Studio
+
+Print Studio verifica una sessione di amministratore SuPeR prima di leggere la carta o generare il file e usa risposte `private, no-store`. La generazione non conserva documenti lato server.
+
+Il recupero del logo accetta URL HTTPS con hostname, senza credenziali o porte non standard. Risolve solo IPv4, rifiuta l’intero risultato DNS se contiene un indirizzo privato o riservato e apre la connessione sull’indirizzo già verificato. Mantiene l’hostname originale per SNI e verifica del certificato TLS. Accetta solo HTTP 200, senza seguire redirect o inoltrare credenziali. DNS e trasferimento condividono un timeout di 2,5 secondi. Il limite di 512.000 byte vale per la lunghezza dichiarata e per i byte ricevuti.
+
+Il tipo HTTP deve corrispondere alla firma PNG o JPEG e al formato identificato da Sharp. Sharp limita l’input a 1.000.000 di pixel e il trattamento a due secondi, rifiuta immagini con più pagine rilevate, decodifica con controllo degli errori e ricodifica in PNG senza metadata a un massimo di 448 × 216 pixel. In caso di errore il PDF resta disponibile senza logo e il pannello segnala l’omissione. I controlli DNS e TLS sono stati collaudati in isolamento con trasporto simulato e decodifica reale.
+
 ## Gestione delle chiavi
 
 Usare una Secret key dedicata solo in Production e una chiave pubblicabile per i client ordinari. Evitare logging di header, payload di credenziali, dump e screenshot delle impostazioni. Tenere segreti fuori da Git, `NEXT_PUBLIC_`, risposte e telemetria. In caso di esposizione, revocare la chiave, sostituirla, ridistribuire e verificare gli accessi autorizzati. Per un nuovo progetto generare chiavi nuove. Vedere [ENVIRONMENT.md](ENVIRONMENT.md).
@@ -29,3 +37,7 @@ Usare una Secret key dedicata solo in Production e una chiave pubblicabile per i
 ## Evidenza delle verifiche
 
 La 5.3 è stata verificata con PostgreSQL isolato e Auth simulata nel browser. L’amministratore ha confermato 5/5 controlli strutturali sul database ufficiale. Un account di prova autorizzato è necessario per verificare il cambio e il reset nel servizio Auth effettivo, inclusi refresh e più associazioni. Verificare eventuali dipendenze e configurazioni condivise in sola lettura prima di una migrazione tra progetti.
+
+## Print Studio · Rilascio e manutenzione
+
+Dopo aggiornamenti di Sharp o Node.js, ripetere le prove isolate di redirect, DNS rebinding, indirizzi riservati, timeout, limiti di byte e pixel e decodifica. Per la verifica ospitata usare una sessione SuPeR e loghi già configurati.

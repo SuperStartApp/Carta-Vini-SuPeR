@@ -16,3 +16,7 @@ Verificare il solo nome, l’ambito e lo stato della configurazione nel pannello
 Le fasi 5.2 e 5.4 non richiedono nuove variabili. Export Studio usa il runtime Node.js e la sessione SuPeR. Il download è limitato a 4.000.000 byte per restare sotto il limite di payload delle funzioni Vercel. Il limite e i tempi del piano effettivo si verificano dopo autorizzazione al deploy.
 
 `Max Rows` si imposta nelle configurazioni Data API di Supabase. Export Studio richiede almeno 500 righe per risposta. Conservare il valore 1.000 confermato dall’amministratore sul progetto ufficiale anche nella configurazione della futura destinazione, salvo verifica di un valore alternativo compatibile.
+
+## Print Studio · Rilascio e manutenzione
+
+Print Studio usa Node.js e le variabili esistenti. Il QR riusa `NEXT_PUBLIC_APP_URL`. Dopo aggiornamenti del runtime verificare caricamento di Sharp, DNS e HTTPS in uscita, durata e memoria. Il limite applicativo del PDF è 4.000.000 byte.

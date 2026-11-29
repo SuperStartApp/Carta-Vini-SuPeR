@@ -21,3 +21,7 @@
 Backup disponibili, RPO, RTO e ripristino del progetto ufficiale sono da verificare con l’amministratore. Questo runbook non attesta un ripristino eseguito.
 
 In un ripristino successivo alla 5.2 confrontare `swm_dish_pairings` per locale, piatto e slot e verificare gli eventi `pairings` in `swm_service_audit_log`. I workbook Export Studio non sono backup ripristinabili. Si rigenerano dalle tabelle sorgenti dopo aver verificato integrità e permessi.
+
+## Print Studio · Rilascio e manutenzione
+
+Print Studio non conserva copie sul server. Dopo il ripristino verificare accesso SuPeR, PDF combinato, allergeni, prezzi e QR. Per regressioni del renderer o del decoder usare il rollback applicativo. Nessun rollback di schema richiesto per Print Studio.

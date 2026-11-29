@@ -30,3 +30,7 @@ Verificare `Max Rows` nelle impostazioni Data API di destinazione prima del coll
 Dopo la 5.5 trasferire `serving_mode` insieme a ogni riga di `swm_dish_pairings`. Confrontare modalità e ordine degli slot tra origine e destinazione e verificare una sospensione della mescita nel progetto isolato prima del passaggio.
 
 Il progetto ufficiale ha già applicato `20261128000000_swm_smart_pairing.sql`. Nella futura destinazione applicarla con la sequenza versionata prima di importare le modalità. Eseguire i [controlli 5.5 in sola lettura](supabase/verify/20261128000000_swm_smart_pairing.sql) e confrontare a campione la carta IT/EN e il foglio Abbinamenti del workbook.
+
+## Print Studio · Rilascio e manutenzione
+
+Dopo il trasferimento confrontare PDF IT/EN per tutte le sezioni e una bozza. Verificare riferimenti ai loghi e conservare dominio e slug dei QR. I PDF scaricati sono copie locali e non fanno parte della migrazione.
