@@ -2,6 +2,7 @@
 
 ## Fasi 7.1–7.3 · Menù Speciali e Print Studio
 
+- Pubblicate con `29bcef9`. Vercel Production riuscito. Le tre carte canoniche rispondono HTTP 200, senza occasioni pubblicabili. Verificati in Chrome mescita, abbinamenti e Drink List dove presenti. Gli accessi anonimi alle RPC amministrative controllate, alle tabelle riservate e alle RPC Smart Service e Smart Pairing sono respinti. Gli endpoint Print ed Export rispondono HTTP 403 applicativo. La prova PDF autenticata in produzione resta a cura di SuPeR.
 - Collaudo funzionale, grafico e PDF approvato. L’amministratore ha installato manualmente `20261129000000_swm_special_menus.sql` sul Supabase ufficiale e ha confermato 7/7 controlli post-installazione. Pubblicazione autorizzata.
 - Verifica SQL isolata 7/7. Confermati forma della risposta preesistente con l’unico booleano aggiunto, RLS, isolamento tra ristoranti, finestre di pubblicazione, revisione, duplicazione e blocco dell’eliminazione di un vino referenziato.
 - Chrome con viewport smartphone e desktop ha verificato quattro sezioni, caricamento a richiesta, IT/EN, allergeni, prenotazioni, link diretti, editor richiudibile e regressioni su Menù, Drink, Print Studio ordinario ed Export Studio.

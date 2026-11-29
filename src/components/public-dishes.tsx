@@ -71,6 +71,9 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
   const visible = search ? categories.map(category => ({ ...category, dishes: category.dishes.filter(dish =>
     searchable(`${text(dish, lang)} ${details(dish, lang)} ${dish.name_it} ${dish.description_it ?? ""}`).includes(search)) }))
     .filter(category => category.dishes.length) : active ? [active] : [];
+  const showCategoryTitles = Boolean(search && visible.length > 1);
+  const DishTitle = showCategoryTitles ? "h3" : "h2";
+  const PairingTitle = showCategoryTitles ? "h4" : "h3";
 
   function open(items: Allergen[], isGuide: boolean, trigger: HTMLButtonElement) {
     dialogTrigger.current = trigger;
@@ -102,10 +105,10 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
         </button>;
       })}
     </nav>}
-    <div ref={list} className="grid gap-3 pt-3">
+    <div ref={list} className={search ? "grid gap-3 pt-3" : "grid gap-3 pt-2"}>
       {!visible.length && <p role="status" className="public-empty">{drink ? t.drinkNoResults : t.noResults}</p>}
       {visible.map(category => <section key={category.id}>
-        <h2 className="dish-category-title">{text(category, lang)}</h2>
+        {showCategoryTitles && <h2 className="dish-category-title">{text(category, lang)}</h2>}
         <div className="dish-list">{category.dishes.map(dish => {
           const description = details(dish, lang);
           const pairs = (dish.pairings ?? (dish.paired_wine_ids ?? []).map(wine_id => ({ wine_id, mode: "both" as const })))
@@ -114,7 +117,7 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
               return wine && (mode !== "glass" || (wine.glass_price ?? 0) > 0) ? [{ wine, mode }] : [];
             });
           return <article className="dish-card" key={dish.id} id={`${kind === "cocktail" ? "cocktail" : "dish"}-${dish.id}`} tabIndex={-1}>
-            <header><h3>{text(dish, lang)}</h3><strong>{money.format(dish.price)}</strong></header>
+            <header><DishTitle>{text(dish, lang)}</DishTitle><strong>{money.format(dish.price)}</strong></header>
             {description && <p className="dish-description">{description}</p>}
             {dish.allergens.length > 0 && <section className="dish-allergens" aria-label={t.allergens}>
               <span className="dish-allergen-label">{t.allergens}:</span>
@@ -127,7 +130,7 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
               </button>)}
             </section>}
             {onWine && pairs.length > 0 && <section className="dish-pairings">
-              <h4 className="flex items-center gap-1.5"><Wine size={15} aria-hidden="true" />{t.pairing}</h4>
+              <PairingTitle className="flex items-center gap-1.5"><Wine size={15} aria-hidden="true" />{t.pairing}</PairingTitle>
               <ul>{pairs.map(({ wine, mode }) => {
                 const image = safeImage(wine.image_url);
                 return <li key={wine.id}>
