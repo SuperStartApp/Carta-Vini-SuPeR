@@ -11,7 +11,19 @@ export const printCopy = {
 } as const;
 
 export type PrintMenu = { restaurant: string; draft: boolean; title: string; rows: PrintWine[]; accent: string;
-  omitted: PrintSection[]; logo?: Buffer; qr?: { url: string; size: number; dark: number[] } };
+  omitted: PrintSection[]; logo?: Buffer; qr?: { url: string; size: number; dark: number[] };
+  occasion?: { dates: string; introduction: string; conditions: string } };
+
+export function printAllergenRows(allergens: Iterable<Allergen>, language: PrintOptions["language"]): PrintWine[] {
+  const copy = printCopy[language];
+  const legend = [...allergens].sort((a,b) => a.id-b.id);
+  if (!legend.length) return [];
+  const rows = legend.map((allergen,i): PrintWine => ({ id: `allergen-${allergen.id}`, price: "",
+    name: `${allergen.id}. ${printTranslation(allergen.name_it,allergen.name_en,language)}`,
+    details: printTranslation(allergen.description_it,allergen.description_en,language),
+    headings: i === 0 ? [{ level: "legend", text: copy.legend }] : [], continuation: i ? copy.legend : "", legend: true }));
+  return [...rows, { id: "allergen-advisory", name: "", details: copy.warning, price: "", headings: [], continuation: copy.legend, legend: true }];
+}
 
 export function printMenu(source: PublicMenu, options: PrintOptions, flags: { draft: boolean; drinks: boolean; glass: boolean }, accent: string): PrintMenu {
   const language = options.language;
@@ -54,11 +66,7 @@ export function printMenu(source: PublicMenu, options: PrintOptions, flags: { dr
     pageBreak: options.separatePages && sectionIndex > 0 && i === 0,
     continuation: [present.length > 1 && i > 0 && label(section),row.continuation].filter(Boolean).join(" · "),
   })));
-  const legend = [...allergens.values()].sort((a,b) => a.id-b.id);
-  rows.push(...legend.map((allergen,i): PrintWine => ({ id: `allergen-${allergen.id}`, price: "",
-    name: `${allergen.id}. ${t(allergen.name_it,allergen.name_en)}`, details: t(allergen.description_it,allergen.description_en),
-    headings: i === 0 ? [{ level: "legend", text: translations.legend }] : [], continuation: i ? translations.legend : "", legend: true })));
-  if (legend.length) rows.push({ id: "allergen-advisory", name: "", details: translations.warning, price: "", headings: [], continuation: translations.legend, legend: true });
+  rows.push(...printAllergenRows(allergens.values(),language));
   return { restaurant: source.restaurant.name, draft: flags.draft, title: present.length === 1 ? label(present[0].section) : translations.combined,
     rows, accent, omitted: sections.filter(section => !section.rows.length).map(({ section }) => section) };
 }

@@ -144,3 +144,19 @@ La chiave RPC `cocktails` espone i dati pubblici della Drink List. La lista è v
 ## Print Studio · Rilascio e manutenzione
 
 Dopo aggiornamenti a React-pdf o Sharp, verificare nuovamente i PDF da 100, 500 e 1.000 referenze. Confrontare completezza, testatine, durata, memoria, dimensioni e fallback del logo. Se il file supera 4 MB, scaricare le sezioni separatamente o disattivare le descrizioni.
+
+## Fasi 7.1–7.3 · Menù Speciali
+
+Il gestionale riservato a SuPeR usa un editor per occasione, percorsi, gruppi e contenuti, con copia completa come bozza, ordinamento a frecce e cancellazione esplicita. I piatti sono autonomi, con allergeni dal dizionario. Le voci vino seguono il catalogo centralizzato e sono indipendenti da prezzo, assegnazione e mescita della carta ordinaria. Solo il percorso ha un prezzo complessivo facoltativo.
+
+Il tab pubblico conserva il layout Wine Boutique e usa l’indicatore aggiunto a `swm_public_menu`. La carta ordinaria continua a fare una chiamata dati. Apertura della scheda, cambio occasione e accesso diretto usano una RPC aggregata dinamica. Il cambio percorso avviene localmente. L’URL canonico del ristorante e i QR esistenti restano gli stessi.
+
+La validità è informativa. Lo stato del ristorante, l’attivazione dell’occasione, la finestra di pubblicazione e la presenza di un percorso attivo con contenuti determinano l’accesso pubblico. La finestra è valutata dal database con inizio incluso e fine esclusa. Il form interpreta gli orari in Europe/Rome, rifiuta quelli inesistenti nel passaggio all’ora legale e interpreta quelli ripetuti al ritorno all’ora solare con l’offset standard.
+
+Impostare **Ritira da** per far sparire automaticamente l’occasione dopo l’evento. Con la sola **Validità fino al**, l’occasione può restare pubblica anche dopo quella data. Le nuove richieste valutano la finestra corrente. Una pagina già aperta si aggiorna alla richiesta successiva.
+
+La prenotazione è un solo collegamento facoltativo, validato in applicazione e nello schema. Sono ammessi URL web HTTPS con nome host e senza credenziali o porte esplicite, WhatsApp e telefono con numero internazionale, oppure un indirizzo email senza parametri. Il server non contatta la destinazione.
+
+L’editor conserva i dati non salvati nelle sezioni richiudibili e mostra lo stato calcolato dal database. La carta usa la condivisione nativa, gli appunti o un link selezionabile. La pagina diretta ricava le sezioni disponibili dalla stessa risposta pubblica dell’occasione.
+
+Print Studio usa l’endpoint protetto e il template React-pdf esistenti. Un modello dedicato trasforma l’albero dell’occasione in titolo, date, condizioni, percorsi, portate, inclusioni e legenda. Per un’occasione pubblicabile, la stampa di tutti i percorsi include quelli attivi con contenuti. Si può stampare separatamente un percorso inattivo come bozza. Le occasioni programmate, scadute, disattivate o con ristorante in bozza producono documenti Bozza senza QR. PNG/JPEG del logo passano dal recupero protetto esistente. Limite di risposta 4 MB, nessuna archiviazione.

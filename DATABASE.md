@@ -60,3 +60,13 @@ Le letture di Export Studio usano intervalli da 500 righe con ordinamento determ
 ## Print Studio · Rilascio e manutenzione
 
 Print Studio usa `swm_public_menu` e i metadati del ristorante per le carte pubblicate. Le bozze riusano le letture amministrative paginate. Nel trasferimento preservare prezzi, disponibilità, ordine, lingue, allergeni e `serving_mode` degli abbinamenti. Nessun nuovo oggetto SQL.
+
+## Menù Speciali · fasi 7.1–7.3
+
+L’amministratore ha installato `20261129000000_swm_special_menus.sql` sul Supabase ufficiale e confermato 7/7 controlli con la query in sola lettura omonima in `supabase/verify`. Le cinque tabelle sono `swm_special_occasions`, `swm_special_menus`, `swm_special_groups`, `swm_special_items` e `swm_special_item_allergens`. Le FK composte confinano la gerarchia al ristorante e riservano le associazioni allergeni ai piatti. La FK restrittiva verso il catalogo protegge l’eliminazione dei vini referenziati anche da bozze. Il gestionale mostra le occasioni coinvolte.
+
+La scrittura è riservata a `swm_save_special_menu`, che controlla il booleano Auth, blocca la riga e verifica la revisione prima di salvare, duplicare o eliminare. Il salvataggio sostituisce atomicamente l’albero figlio, i cui UUID sono interni. Lo slug dell’occasione resta stabile. Limiti per occasione: 350.000 byte del payload SQL di salvataggio, 12 percorsi, 16 gruppi per percorso, 40 voci per gruppo e 240 voci complessive.
+
+`swm_admin_special_menu` restituisce il dettaglio amministrativo oppure, con identificativo occasione nullo, l’indice con lo stato effettivo e i percorsi stampabili. Lo stato è calcolato a ogni lettura. Le tabelle hanno RLS, SELECT con policy amministrativa e scritture riservate alla RPC. `swm_public_special_menus` restituisce indice, una sola occasione, metadati pubblici del ristorante e, per le aperture dirette, la disponibilità delle altre sezioni. Le funzioni interne non sono eseguibili direttamente da client. Nella carta ordinaria l’unica aggiunta è `has_special_menus`, con una verifica indicizzata che può fermarsi al primo risultato.
+
+Il PDF usa la stessa RPC amministrativa di dettaglio insieme alla lettura dei metadati del ristorante. Nessuna chiamata per portata, nessun nuovo grant per la stampa. Per una futura destinazione seguire la [guida alla migrazione](MIGRATION_GUIDE.md).

@@ -14,6 +14,10 @@ export type PrintWine = {
   pairings?: string[];
   pageBreak?: boolean;
   legend?: boolean;
+  allowWrap?: boolean;
+  inclusions?: string;
+  priceLabel?: string;
+  keepWithNext?: number;
 };
 
 export type PrintWineList = { restaurant: string; draft: boolean; wines: PrintWine[] };

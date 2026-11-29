@@ -188,3 +188,12 @@ Consultare [PROJECT.md](PROJECT.md) per le scelte di schema e [STATUS.md](STATUS
 ## Print Studio · Rilascio e manutenzione
 
 Print Studio 6.1 e 6.2 hanno superato il collaudo manuale. Per verificare un rilascio, scaricare una carta singola e un combinato con un account SuPeR e controllare disponibilità, allergeni, QR e logo.
+## Menù Speciali · fasi 7.1–7.3
+
+Nella scheda ristorante, **Menù Speciali** gestisce occasioni, percorsi, gruppi e contenuti. La carta pubblica mostra la nuova scheda quando almeno un percorso attivo con contenuti è pubblicabile. Il link diretto è `/r/<ristorante>/speciali/<occasione>`.
+
+In **Print Studio → Menù Speciali** si scarica un PDF dell’occasione in IT o EN, con tutti i percorsi pubblicabili oppure un percorso specifico. Le bozze sono riconoscibili nel PDF. Il QR facoltativo porta al link canonico dell’occasione pubblicabile.
+
+Se si modificano i percorsi mentre Print Studio è già aperto, ricaricare il pannello e riselezionare il percorso. Il salvataggio rigenera gli UUID interni dei percorsi e conserva ID e slug dell’occasione.
+
+L’amministratore ha installato la migrazione sul Supabase ufficiale e confermato 7/7 controlli positivi. Per trasferire il modulo seguire la [guida alla migrazione](MIGRATION_GUIDE.md).

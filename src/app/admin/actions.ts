@@ -164,14 +164,20 @@ export async function deleteWine(id: string, form: FormData) {
   try {
     // La FK verso il catalogo blocca il DELETE anche se arriva una nuova assegnazione concorrente.
     const { data, error } = await db.from("swm_wines").delete().eq("id", id).select("id").maybeSingle();
-    if (error?.code === "23503") {
-      const [assignments, pairings] = await Promise.all([
+    if (error?.code === "23503" || error?.code === "23001") {
+      const [assignments, pairings, specials] = await Promise.all([
         getAdminRows<{ restaurant_id: string; restaurant: { name: string } | null }>((start, end) =>
           db.from("swm_restaurant_wines").select("restaurant_id,restaurant:swm_restaurants(name)")
             .eq("wine_id", id).order("restaurant_id").range(start, end)),
         getAdminRows<{ restaurant_id: string; dish_id: string; dish: { name_it: string } | null }>((start, end) =>
           db.from("swm_dish_pairings").select("restaurant_id,dish_id,dish:swm_dishes(name_it)")
             .eq("wine_id", id).order("restaurant_id").order("dish_id").range(start, end)),
+        getAdminRows<{ group: { menu: { title_it: string; occasion: {
+          id: string; title_it: string; restaurant: { name: string } | null;
+        } | null } | null } | null }>((start, end) =>
+          db.from("swm_special_items")
+            .select("group:swm_special_groups(menu:swm_special_menus(title_it,occasion:swm_special_occasions(id,title_it,restaurant:swm_restaurants(name))))")
+            .eq("wine_id", id).order("id").range(start, end)).catch(() => []),
       ]);
       const dishesByRestaurant = new Map<string, { id: string; name: string }[]>();
       for (const pairing of pairings) {
@@ -181,6 +187,11 @@ export async function deleteWine(id: string, form: FormData) {
       }
       return {
         error: "Eliminazione bloccata. Il vino è ancora referenziato nel database.",
+        specialDependencies: [...new Set(specials.flatMap(({ group }) => {
+          const menu = group?.menu;
+          const occasion = menu?.occasion;
+          return menu && occasion ? [[occasion.restaurant?.name, occasion.title_it, menu.title_it].filter(Boolean).join(" · ")] : [];
+        }))],
         dependencies: assignments.map(row => ({
           id: row.restaurant_id, name: row.restaurant?.name ?? "Ristorante",
           dishes: dishesByRestaurant.get(row.restaurant_id) ?? [],

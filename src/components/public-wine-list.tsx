@@ -11,6 +11,9 @@ import { emptyFilters, selectFilters, WineFilterPanel, type FilterOptions, type 
 import { PublicDishes } from "./public-dishes";
 import { PublicFooter } from "./public-footer";
 import { ExternalImage, safeImage, translated, type Language } from "./public-presentation";
+import { PublicSpecials, specialLabels } from "./public-specials";
+import { specialPath, type SpecialPublic } from "../lib/special-menus";
+import Link from "next/link";
 
 type Named = { id: string; name: string };
 export type PublicWine = {
@@ -27,6 +30,7 @@ export type PublicMenu = {
   wines: PublicWine[];
   menu: PublicMenuCategory[];
   cocktails?: PublicCocktailCategory[];
+  has_special_menus?: boolean;
 };
 
 const copy = {
@@ -184,17 +188,24 @@ function matchesFilters(wine: PublicWine, filters: WineFilters, ignore?: SelectF
     && (!filters.glass || (wine.glass_price ?? 0) > 0);
 }
 
-export function PublicWineList({ menu }: { menu: PublicMenu }) {
+export function PublicWineList({ menu, initialSpecial, initialView, initialLanguage = "it", canonical }: {
+  menu: PublicMenu; initialSpecial?: SpecialPublic; initialView?: "wine" | "menu" | "cocktail";
+  initialLanguage?: Language; canonical?: string | null;
+}) {
   const dishes = menu.menu ?? [];
   const cocktails = menu.cocktails ?? [];
   const hasMenu = dishes.length > 0;
   const hasCocktails = cocktails.length > 0;
-  const [view, setView] = useState<"wine" | "menu" | "cocktail">(
-    menu.wines.length ? "wine" : hasMenu ? "menu" : hasCocktails ? "cocktail" : "wine",
+  const available = { wine: menu.wines.length > 0, menu: hasMenu, cocktail: hasCocktails };
+  const [view, setView] = useState<"wine" | "menu" | "cocktail" | "special">(
+    initialSpecial ? "special" : initialView && available[initialView] ? initialView
+      : available.wine ? "wine" : hasMenu ? "menu" : hasCocktails ? "cocktail" : "wine",
   );
+  const [special, setSpecial] = useState(initialSpecial);
+  const [specialStatus, setSpecialStatus] = useState<"ready" | "loading" | "empty" | "error">("ready");
   const [pairing, setPairing] = useState<{ wineId: string; dishId: string; mode: ServingMode }>();
   const [destination, setDestination] = useState<{ id: string }>();
-  const [lang, setLang] = useState<Language>("it");
+  const [lang, setLang] = useState<Language>(initialLanguage);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [filters, setFilters] = useState(emptyFilters);
@@ -207,6 +218,25 @@ export function PublicWineList({ menu }: { menu: PublicMenu }) {
     target?.scrollIntoView({ block: "start" });
   }, [destination]);
   const t = copy[lang];
+  async function loadSpecial(occasion?: string) {
+    setView("special");
+    setSpecialStatus("loading");
+    try {
+      const query = occasion ? `?occasione=${encodeURIComponent(occasion)}` : "";
+      const response = await fetch(`${specialPath(menu.restaurant.slug)}${query}`, { cache: "no-store" });
+      if (response.status === 404) {
+        setSpecial(undefined);
+        setSpecialStatus("empty");
+        return;
+      }
+      if (!response.ok) throw new Error();
+      setSpecial(await response.json() as SpecialPublic);
+      setSpecialStatus("ready");
+    } catch {
+      setSpecial(undefined);
+      setSpecialStatus("error");
+    }
+  }
   const money = new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-IE", { style: "currency", currency: "EUR" });
   const query = searchable(search);
   const glassWines = menu.wines.filter(wine => (wine.glass_price ?? 0) > 0);
@@ -298,14 +328,30 @@ export function PublicWineList({ menu }: { menu: PublicMenu }) {
       <header className="public-header">
         <div className="public-logo">{logo ? <ExternalImage key={logo} url={logo} alt="" className="max-h-20 max-w-44 object-contain" fallback={brandIcon} /> : brandIcon}</div>
         <p>{menu.restaurant.name}</p>
-        <h1>{view === "cocktail" ? "Drink List" : view === "menu" ? t.menu : t.list}</h1>
+        <h1>{view === "special" ? specialLabels[lang] : view === "cocktail" ? "Drink List" : view === "menu" ? t.menu : t.list}</h1>
         <div className="boutique-ornament" aria-hidden="true"><Grape size={15} /></div>
       </header>
-      {(hasMenu || hasCocktails) && <nav className="tabs public-section-tabs" aria-label={t.navigation}>
-        {(hasMenu || menu.wines.length > 0) && <button type="button" aria-pressed={view === "wine"} onClick={() => setView("wine")}>{t.list}</button>}
-        {hasMenu && <button type="button" aria-pressed={view === "menu"} onClick={() => { setPairing(undefined); setView("menu"); }}>{t.menu}</button>}
-        {hasCocktails && <button type="button" aria-pressed={view === "cocktail"} onClick={() => setView("cocktail")}>{t.drink}</button>}
+      {(hasMenu || hasCocktails || menu.has_special_menus) && <nav className="tabs public-section-tabs" aria-label={t.navigation}>
+        {(["wine", "menu", "cocktail"] as const).map(section => {
+          const title = section === "wine" ? t.list : section === "menu" ? t.menu : t.drink;
+          if (initialSpecial) return initialSpecial.sections?.[section] &&
+            <Link key={section} href={`/r/${menu.restaurant.slug}?sezione=${section}&lingua=${lang}`} prefetch={false}>{title}</Link>;
+          if (!available[section]) return null;
+          return <button key={section} type="button" aria-pressed={view === section}
+            onClick={() => { if (section === "menu") setPairing(undefined); setView(section); }}>{title}</button>;
+        })}
+        {menu.has_special_menus && <button type="button" aria-pressed={view === "special"} disabled={specialStatus === "loading"}
+          onClick={() => { if (view !== "special" || specialStatus !== "ready") void loadSpecial(); }}>{specialLabels[lang]}</button>}
       </nav>}
+      {view === "special" && <>
+        {specialStatus === "loading" && <p className="public-empty" role="status">{lang === "it" ? "Caricamento…" : "Loading…"}</p>}
+        {specialStatus === "empty" && <p className="public-empty" role="status">{lang === "it" ? "Nessuna occasione disponibile." : "No occasions available."}</p>}
+        {specialStatus === "error" && <p className="public-empty" role="alert">{lang === "it" ? "Menù speciali temporaneamente non disponibili." : "Special menus temporarily unavailable."}</p>}
+        {specialStatus === "ready" && special && <PublicSpecials key={special.occasion?.id} data={special} lang={lang}
+          onOccasion={slug => void loadSpecial(slug)} canonical={canonical} />}
+        {(specialStatus === "empty" || specialStatus === "error") && <button type="button" className="boutique-filter-button"
+          onClick={() => void loadSpecial()}>{lang === "it" ? "Riprova" : "Try again"}</button>}
+      </>}
       {hasCocktails && <div hidden={view !== "cocktail"}><PublicDishes kind="cocktail" lang={lang} money={money}
         categories={cocktails.map(category => ({ ...category, dishes: category.cocktails }))} /></div>}
       {hasMenu && <div hidden={view !== "menu"}><PublicDishes categories={dishes} wines={menu.wines} lang={lang} money={money}

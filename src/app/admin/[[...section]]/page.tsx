@@ -6,6 +6,8 @@ import { AssignmentBoard, CatalogList, PublicLink } from "../../../components/ad
 import { WineEditor } from "../../../components/wine-editor";
 import { RestaurantQrStudio } from "../../../components/restaurant-qr-studio";
 import { RestaurantPrint } from "../restaurant-print";
+import { RestaurantSpecials } from "../restaurant-specials";
+import type { SpecialAdminIndex } from "../../../lib/special-menus";
 import { RestaurantExport } from "../restaurant-export";
 import { RestaurantMenu } from "../restaurant-menu";
 import { RestaurantService } from "../restaurant-service";
@@ -153,7 +155,7 @@ async function ReferencePage({ query }: { query: Query }) {
 }
 
 function RestaurantCard({ row, tab, children }: { row: Restaurant; tab: string; children: React.ReactNode }) {
-  const tabs = [["carta", "Carta vini"], ["menu", "Menù"], ["cocktail", "Drink List"], ["link", "Link pubblico"],
+  const tabs = [["carta", "Carta vini"], ["menu", "Menù"], ["cocktail", "Drink List"], ["speciali", "Menù Speciali"], ["link", "Link pubblico"],
     ["qr", "SuPeR QR Studio"], ["export", "Export Studio"], ["print", "Print Studio"], ["service", "Smart Service"], ["impostazioni", "Impostazioni"]];
   return <>
     <Heading title={row.name} subtitle={row.is_published ? "Pubblicato" : "Bozza"}>
@@ -193,14 +195,20 @@ async function Restaurants({ id, query }: { id?: string; query: Query }) {
   if (!uuid.test(id)) notFound();
   const [row] = records<Restaurant>(await db.from("swm_restaurants").select("*").eq("id", id));
   if (!row) notFound();
-  const tab = query.tab === "menu" || query.tab === "cocktail" || query.tab === "link"
+  const tab = query.tab === "menu" || query.tab === "cocktail" || query.tab === "link" || query.tab === "speciali"
     || query.tab === "qr" || query.tab === "export" || query.tab === "print" || query.tab === "service" || query.tab === "impostazioni" ? query.tab : "carta";
   if (tab === "menu") return <RestaurantCard row={row} tab={tab}><RestaurantMenu id={id} /></RestaurantCard>;
   if (tab === "cocktail") return <RestaurantCard row={row} tab={tab}><RestaurantMenu id={id} kind="cocktail" /></RestaurantCard>;
+  if (tab === "speciali") return <RestaurantCard row={row} tab={tab}><RestaurantSpecials id={id} slug={row.slug}
+    selected={typeof query.occasione === "string" ? query.occasione : undefined} /></RestaurantCard>;
   if (tab === "link") return <RestaurantCard row={row} tab={tab}><PublicLink url={publicRestaurantUrl(row.slug)} published={row.is_published} /></RestaurantCard>;
   if (tab === "qr") return <RestaurantCard row={row} tab={tab}><RestaurantQr row={row} /></RestaurantCard>;
   if (tab === "export") return <RestaurantCard row={row} tab={tab}><RestaurantExport id={id} /></RestaurantCard>;
-  if (tab === "print") return <RestaurantCard row={row} tab={tab}><RestaurantPrint id={id} published={row.is_published} /></RestaurantCard>;
+  if (tab === "print") {
+    const specials = await db.rpc("swm_admin_special_menu", { target_restaurant: id, target_occasion: null });
+    return <RestaurantCard row={row} tab={tab}><RestaurantPrint id={id} published={row.is_published}
+      occasions={((specials.data ?? []) as SpecialAdminIndex[]).filter(item => item.menus.length)} /></RestaurantCard>;
+  }
   if (tab === "service") return <RestaurantCard row={row} tab={tab}><RestaurantService id={id} slug={row.slug} /></RestaurantCard>;
   if (tab === "impostazioni") return <RestaurantCard row={row} tab={tab}><section className="panel">
     <RestaurantForm key={`${row.id}:${row.slug}:${row.is_published}`} restaurant={row} />

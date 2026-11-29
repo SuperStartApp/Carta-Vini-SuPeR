@@ -34,3 +34,10 @@ Il progetto ufficiale ha già applicato `20261128000000_swm_smart_pairing.sql`. 
 ## Print Studio · Rilascio e manutenzione
 
 Dopo il trasferimento confrontare PDF IT/EN per tutte le sezioni e una bozza. Verificare riferimenti ai loghi e conservare dominio e slug dei QR. I PDF scaricati sono copie locali e non fanno parte della migrazione.
+
+## Menù Speciali · trasferimento e verifiche
+
+1. Applicare la sequenza versionata fino a `20261129000000_swm_special_menus.sql` sul nuovo progetto e controllare RLS, vincoli e grant. La migrazione è già installata all’origine. [Controlli SQL in sola lettura](supabase/verify/20261129000000_swm_special_menus.sql)
+2. Importare prima ristoranti, catalogo vini e dizionario allergeni. Importare poi occasioni, percorsi, gruppi, portate e associazioni allergeni in quest’ordine. Preservare UUID e riferimenti, slug, ordine, revisioni, date civili e istanti di pubblicazione. Escludere dati e account dimostrativi.
+3. Confrontare conteggi, associazioni e link canonici. Verificare un’occasione pubblicata, una programmata, una scaduta e un locale senza occasioni pubblicabili. Controllare i rifiuti anonimi delle RPC amministrative e l’isolamento tra ristoranti.
+4. Dalla destinazione generare un PDF di un singolo percorso, uno con tutti i percorsi e una bozza senza QR. Verificare logo, QR, dominio e slug.

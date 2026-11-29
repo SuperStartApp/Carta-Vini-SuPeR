@@ -2,18 +2,24 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { printLabels, printSections, type PrintSection } from "../../lib/print-wine-options";
+import { specialStatus, type SpecialAdminIndex } from "../../lib/special-menus";
 
-export function RestaurantPrint({ id, published }: { id: string; published: boolean }) {
+export function RestaurantPrint({ id, published, occasions = [] }: { id: string; published: boolean; occasions?: SpecialAdminIndex[] }) {
   const [pending,setPending] = useState(false);
   const [sections,setSections] = useState<PrintSection[]>(["wines"]);
   const inFlight = useRef(false);
   const [notice,setNotice] = useState<{ error?: string; success?: string }>({});
+  const [special, setSpecial] = useState(false);
+  const [occasionId, setOccasion] = useState("");
+  const [menuId, setMenu] = useState("all");
+  const occasion = occasions.find(item => item.id === occasionId);
+  const draft = occasion?.publication_status !== "published" || occasion.menus.find(menu => menu.id === menuId)?.active === false;
 
   async function download(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current) return;
     const form = new FormData(event.currentTarget);
-    if (!form.has("section")) { setNotice({ error: "Seleziona almeno una sezione." }); return; }
+    if (!special && !form.has("section")) { setNotice({ error: "Seleziona almeno una sezione." }); return; }
     inFlight.current = true;
     setPending(true);
     setNotice({});
@@ -42,9 +48,27 @@ export function RestaurantPrint({ id, published }: { id: string; published: bool
   return <section className="panel grid gap-3">
     <h2>SuPeR Print Studio</h2>
     <p className="note">PDF A4 verticale{!published && " · Bozza"}</p>
+    {occasions.length > 0 && <div className="tabs" aria-label="Tipo di documento">
+      <button type="button" aria-pressed={!special} disabled={pending} onClick={() => { setSpecial(false); setNotice({}); }}>Carta del ristorante</button>
+      <button type="button" aria-pressed={special} disabled={pending} onClick={() => { setSpecial(true); setNotice({}); }}>Menù Speciali</button>
+    </div>}
     <form action="/admin/print" method="post" onSubmit={download} aria-busy={pending}>
       <fieldset disabled={pending} className="grid gap-4 min-w-0">
         <input type="hidden" name="restaurant" value={id} />
+        {special ? <>
+          <input type="hidden" name="document" value="special" />
+          <label>Occasione speciale<select name="occasion" required value={occasionId} onChange={event => { setOccasion(event.target.value); setMenu("all"); }}>
+            <option value="">Seleziona un’occasione</option>
+            {occasions.map(item => <option key={item.id} value={item.id}>{item.title_it} · {specialStatus[item.publication_status]}</option>)}
+          </select></label>
+          <label>Percorso<select name="menu" value={menuId} onChange={event => setMenu(event.target.value)}>
+            <option value="all">Tutti i percorsi</option>
+            {occasion?.menus.map(menu => <option value={menu.id} key={menu.id}>{menu.title_it}{!menu.active && " · Inattivo"}</option>)}
+          </select></label>
+          <label>Lingua<select name="language"><option value="it">Italiano</option><option value="en">Inglese</option></select></label>
+          {occasion && (draft ? <p className="note">Il documento sarà generato come bozza.</p> :
+            <label className="check-field"><input type="checkbox" name="qr" /> QR Code dell’occasione</label>)}
+        </> : <>
         <fieldset className="grid gap-2">
           <legend className="mb-2 font-semibold">Sezioni da stampare</legend>
           {printSections.map(section => <label key={section} className="check-field">
@@ -67,6 +91,7 @@ export function RestaurantPrint({ id, published }: { id: string; published: bool
             <input name={`title_${section}`} maxLength={70} />
           </label>)}</div>
         </details>
+        </>}
         <button className="primary justify-self-start">{pending ? "Generazione in corso…" : "Scarica PDF"}</button>
       </fieldset>
     </form>

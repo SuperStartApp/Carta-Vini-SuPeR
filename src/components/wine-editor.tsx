@@ -37,6 +37,7 @@ export function WineEditor({ initial, metadata, wine, initialGrapes, initialAgin
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dependencies, setDependencies] = useState<{ id: string; name: string; dishes: { id: string; name: string }[] }[]>([]);
+  const [specialDependencies, setSpecialDependencies] = useState<string[]>([]);
   const draft = useAdminList();
   const markDirty = () => {
     draft.reportDirty("wine", true);
@@ -198,16 +199,20 @@ export function WineEditor({ initial, metadata, wine, initialGrapes, initialAgin
     </div>
     {wine && <section className="mt-6 border-t border-line pt-4">
       <button type="button" className="secondary compact text-bordeaux" aria-expanded={deleting} disabled={busy}
-        onClick={() => { setDeleting(!deleting); setDependencies([]); }}>Elimina vino</button>
+        onClick={() => { setDeleting(!deleting); setDependencies([]); setSpecialDependencies([]); }}>Elimina vino</button>
       {deleting && <ActionForm className="mt-3 max-w-xl" onPendingChange={pending => reportPending("delete", pending)} run={async form => {
         const result = await deleteWine(wine.id, form);
         setDependencies("dependencies" in result ? result.dependencies : []);
+        setSpecialDependencies("specialDependencies" in result ? result.specialDependencies : []);
         return result;
       }}>
-        <p className="note">L’eliminazione dal catalogo è definitiva. Le assegnazioni e gli abbinamenti esistenti bloccano l’operazione.</p>
+        <p className="note">L’eliminazione dal catalogo è definitiva. Assegnazioni, abbinamenti e riferimenti nei Menù Speciali bloccano l’operazione.</p>
         <label className="check-field"><input name="confirm_delete" type="checkbox" required />
           Confermo l’eliminazione del vino «{wine.name}».</label>
         <button className="secondary compact justify-self-start text-bordeaux" disabled={busy}>Conferma eliminazione</button>
+        {specialDependencies.length > 0 && <ul className="grid gap-2 text-sm" aria-label="Menù Speciali interessati">
+          {specialDependencies.map(entry => <li key={entry}>{entry}</li>)}
+        </ul>}
         {dependencies.length > 0 && <ul className="grid gap-2 text-sm" aria-label="Ristoranti e abbinamenti interessati">
           {dependencies.map(restaurant => <li key={restaurant.id}>
             <Link href={`/admin/ristoranti/${restaurant.id}`} target="_blank" rel="noopener noreferrer" className="underline">{restaurant.name}</Link>

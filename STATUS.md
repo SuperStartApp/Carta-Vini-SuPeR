@@ -1,5 +1,13 @@
 # Stato del progetto
 
+## Fasi 7.1–7.3 · Menù Speciali e Print Studio
+
+- Collaudo funzionale, grafico e PDF approvato. L’amministratore ha installato manualmente `20261129000000_swm_special_menus.sql` sul Supabase ufficiale e ha confermato 7/7 controlli post-installazione. Pubblicazione autorizzata.
+- Verifica SQL isolata 7/7. Confermati forma della risposta preesistente con l’unico booleano aggiunto, RLS, isolamento tra ristoranti, finestre di pubblicazione, revisione, duplicazione e blocco dell’eliminazione di un vino referenziato.
+- Chrome con viewport smartphone e desktop ha verificato quattro sezioni, caricamento a richiesta, IT/EN, allergeni, prenotazioni, link diretti, editor richiudibile e regressioni su Menù, Drink, Print Studio ordinario ed Export Studio.
+- Print Studio 7.3 verificato in build locale. Cinque PDF di prova, compreso Natale multipercorso con QR decodificato, singolo percorso EN, degustazione, occasione scaduta in bozza senza QR e degustazione estesa di tre pagine con 36 portate. Logo HTTPS simulato, rendering e decodifica reali. Download anonimo respinto e combinazione cross-ristorante respinta.
+- Inventory, Margins, Analytics e Wine Intelligence restano in standby.
+
 ## Fase 6.2 · Print Studio B semplificata
 
 - Fasi 6.1 e 6.2 pubblicate con `520c0be`. Vercel Production riuscito. Le tre carte canoniche rispondono HTTP 200 e il collaudo in Chrome ha confermato tab Calici, Menù, Drink List, abbinamenti, footer e Instagram dove presenti. Entrambi i login sono raggiungibili e le rotte riservate rimandano al login corretto. Le RPC Smart Service e Smart Pairing verificate negano l’accesso anonimo con HTTP 401.

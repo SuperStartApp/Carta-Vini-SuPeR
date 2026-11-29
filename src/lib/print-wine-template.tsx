@@ -33,6 +33,11 @@ const styles = StyleSheet.create({
   footer: { position: "absolute", bottom: 30, left: 54, right: 54, borderTopWidth: 0.45, borderTopColor: "#c9b8be",
     paddingTop: 7, flexDirection: "row", justifyContent: "space-between", color: "#675c62", fontSize: 8 },
   qr: { alignSelf: "center", marginTop: 10, alignItems: "center", textAlign: "center", fontSize: 8, color: "#51454c" },
+  dates: { marginTop: 9, fontFamily: "Helvetica-Bold", fontSize: 9 },
+  occasionCopy: { textAlign: "center", fontSize: 11, lineHeight: 1.4, marginBottom: 8 },
+  conditions: { textAlign: "center", color: "#51454c", lineHeight: 1.3, marginBottom: 10 },
+  inclusions: { backgroundColor: "#f6f2ee", padding: 5, marginTop: 5, fontSize: 9, lineHeight: 1.2 },
+  priceLabel: { textAlign: "right", fontSize: 8.5, color: "#51454c", marginTop: 3 },
 });
 
 const compactSpace = { category: 13, country: 8, region: 5, winery: 5, section: 18, legend: 10 };
@@ -73,13 +78,16 @@ export function PrintWineDocument({ model, options }: { model: PrintMenu; option
         {model.logo && <PdfImage src={model.logo} style={styles.logo} />}
         <Text style={[styles.restaurant,ink]}>{model.restaurant}</Text>
         <Text style={styles.title}>{model.title}</Text>
+        {model.occasion?.dates && <Text style={[styles.dates,ink]}>{model.occasion.dates}</Text>}
         {model.draft && <Text style={styles.draft}>{copy.draft}</Text>}
         {qr && <View style={styles.qr}>
           <Svg width={72} height={72} viewBox={`0 0 ${svgSize} ${svgSize}`}><Path fill="#241d20" d={path!} /></Svg>
-          <Link src={qr.url} style={ink}>{copy.qr}</Link>
+          <Link src={qr.url} style={ink}>{model.occasion ? (options.language === "it" ? "Occasione online" : "View the occasion") : copy.qr}</Link>
         </View>}
       </View>
-      {model.rows.map(wine => <View key={wine.id} id={wine.id} wrap={false} break={wine.pageBreak}>
+      {model.occasion?.introduction && <Text style={styles.occasionCopy}>{model.occasion.introduction}</Text>}
+      {model.occasion?.conditions && <Text style={styles.conditions}>{model.occasion.conditions}</Text>}
+      {model.rows.map(wine => <View key={wine.id} id={wine.id} wrap={wine.allowWrap ?? false} break={wine.pageBreak} minPresenceAhead={wine.keepWithNext}>
         {wine.headings.map(heading => <Text key={heading.level} style={[styles[heading.level],
           ...(heading.level === "section" || heading.level === "category" || heading.level === "winery" || heading.level === "legend" ? [ink] : []),
           ...(!options.descriptions ? [{ marginTop: compactSpace[heading.level] }] : [])]}>
@@ -96,8 +104,12 @@ export function PrintWineDocument({ model, options }: { model: PrintMenu; option
             {!!wine.pairings?.length && <Text style={styles.pairingLabel}>{copy.suggested}</Text>}
             {wine.pairings?.map(pair => <Text key={pair} style={[styles.pairing,ink]}>{pair}</Text>)}
           </View>
-          {wine.price && <Text style={styles.price}>{wine.price}</Text>}
+          {wine.priceLabel ? <View style={{ width: styles.price.width }}>
+            {wine.price && <Text style={styles.price}>{wine.price}</Text>}
+            <Text style={styles.priceLabel}>{wine.priceLabel}</Text>
+          </View> : wine.price ? <Text style={styles.price}>{wine.price}</Text> : null}
         </View>}
+        {wine.inclusions && <Text style={styles.inclusions}>{wine.inclusions}</Text>}
       </View>)}
     </Page>
   </Document>;
