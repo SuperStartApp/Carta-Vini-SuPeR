@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { newsletterEmail, newsletterPrivacyUrl } from "../../lib/newsletter";
 import { referenceTables, statuses, type ReferenceKind, type Status } from "../../lib/models";
 import { requireAdmin } from "../../lib/supabase";
 import { getAdminRows } from "../../lib/data";
@@ -216,6 +217,15 @@ export async function saveRestaurant(form: FormData) {
       throw new Error("Lo slug può contenere lettere minuscole, numeri e trattini, fino a 80 caratteri.");
     }
     if (!/^#[0-9a-fA-F]{6}$/.test(color)) throw new Error("Seleziona un colore valido.");
+    const newsletterEnabled = form.get("newsletter_enabled") === "on";
+    const newsletterPrivacy = optional(form, "newsletter_privacy_url");
+    const newsletterContact = optional(form, "newsletter_contact_email");
+    const privacyUrl = newsletterPrivacy ? newsletterPrivacyUrl(newsletterPrivacy) : null;
+    const contactEmail = newsletterContact ? newsletterEmail(newsletterContact) : null;
+    if ((newsletterPrivacy && !privacyUrl) || (newsletterContact && !contactEmail)
+      || (newsletterEnabled && (!privacyUrl || !contactEmail))) {
+      throw new Error("Per la newsletter inserisci un URL HTTPS dell’informativa e un’email per le disiscrizioni validi.");
+    }
     const instagram = optional(form, "instagram_url");
     const profile = instagram ? instagramProfileUrl(instagram) : null;
     if (instagram && !profile) throw new Error("Inserisci l’URL HTTPS di un profilo Instagram valido.");
@@ -225,6 +235,9 @@ export async function saveRestaurant(form: FormData) {
       cocktail_enabled: form.get("cocktail_enabled") === "on",
       ...(form.has("has_show_glass_section") ? { show_glass_section: form.get("show_glass_section") === "on" } : {}),
       ...(form.has("instagram_url") ? { instagram_url: profile } : {}),
+      ...(form.has("has_newsletter_settings") ? {
+        newsletter_enabled: newsletterEnabled, newsletter_privacy_url: privacyUrl, newsletter_contact_email: contactEmail,
+      } : {}),
     };
     const table = db.from("swm_restaurants");
     let previous: { slug: string; is_published: boolean } | undefined;

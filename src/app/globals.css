@@ -171,6 +171,16 @@ body {
   .boutique-contacts { @apply flex justify-center; }
   .boutique-contacts a { @apply inline-grid size-11 place-items-center rounded-sm; }
   .boutique-contacts a:hover { @apply text-neutral-900; }
+  .boutique-newsletter { @apply mx-auto mt-10 grid w-full max-w-md gap-2 text-center text-sm; }
+  .boutique-newsletter-icon { @apply mx-auto; color: var(--accent-ink); }
+  .boutique-newsletter h2 { @apply text-lg font-semibold; color: var(--accent-ink); }
+  .boutique-newsletter form { @apply mt-2 grid gap-3; }
+  .boutique-newsletter-fields { @apply flex flex-wrap gap-2; }
+  .boutique-newsletter input[type="email"] { @apply min-h-11 min-w-0 flex-[1_1_12rem] rounded-md border border-line bg-transparent px-3 py-2 text-base; }
+  .boutique-newsletter .boutique-newsletter-consent { @apply mx-auto flex cursor-pointer items-start gap-2 text-left; }
+  .boutique-newsletter input[type="checkbox"] { @apply mt-0.5 h-4 w-4 shrink-0; accent-color: var(--accent-ink); }
+  .boutique-newsletter a { @apply inline-flex min-h-9 items-center justify-self-center underline underline-offset-2; color: var(--accent-ink); }
+  .boutique-newsletter button { @apply min-h-11 flex-[1_0_auto] rounded-md px-4 font-medium text-white disabled:opacity-60; background: var(--accent-ink); }
   .boutique-instagram { @apply mt-8 flex justify-center text-sm; color: var(--accent-ink); }
   .boutique-instagram a { @apply inline-flex min-h-11 items-center gap-2 rounded-sm px-2 font-medium hover:underline; }
   .boutique-instagram + .boutique-footer { @apply mt-2; }

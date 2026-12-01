@@ -70,3 +70,27 @@ La scrittura è riservata a `swm_save_special_menu`, che controlla il booleano A
 `swm_admin_special_menu` restituisce il dettaglio amministrativo oppure, con identificativo occasione nullo, l’indice con lo stato effettivo e i percorsi stampabili. Lo stato è calcolato a ogni lettura. Le tabelle hanno RLS, SELECT con policy amministrativa e scritture riservate alla RPC. `swm_public_special_menus` restituisce indice, una sola occasione, metadati pubblici del ristorante e, per le aperture dirette, la disponibilità delle altre sezioni. Le funzioni interne non sono eseguibili direttamente da client. Nella carta ordinaria l’unica aggiunta è `has_special_menus`, con una verifica indicizzata che può fermarsi al primo risultato.
 
 Il PDF usa la stessa RPC amministrativa di dettaglio insieme alla lettura dei metadati del ristorante. Nessuna chiamata per portata, nessun nuovo grant per la stampa. Per una futura destinazione seguire la [guida alla migrazione](MIGRATION_GUIDE.md).
+
+
+## Newsletter Studio
+
+L’amministratore ha installato la migrazione 8.1 sul Supabase ufficiale e confermato 9/9 controlli in sola lettura. La migrazione non carica dati dimostrativi.
+
+`20261201000000_swm_newsletter.sql` aggiunge `swm_newsletter_subscriptions` e le impostazioni newsletter a `swm_restaurants`. L’unicità è per ristorante e indirizzo normalizzato in minuscolo. Il consenso memorizza data generata dal database, versione del testo e URL dell’informativa presentata. Usare un URL distinto e conservare la versione consultabile quando cambia l’informativa. Se cambia il testo promozionale, aggiornare contestualmente la versione nel frontend e in una nuova migrazione. La revoca registra istante e identificativo dell’amministratore. Il riferimento al ristorante impedisce di eliminare una scheda con iscrizioni ancora presenti. Disattivare la raccolta nasconde il modulo e conserva l’archivio.
+
+`swm_public_menu` e `swm_public_special_menus` restituiscono solo l’URL dell’informativa quando la raccolta è attiva. Il recapito per le disiscrizioni resta nelle impostazioni amministrative. Eseguire `supabase/verify/20261201000000_swm_newsletter.sql` dopo l’installazione. Tutti i nove controlli devono restituire `true`.
+
+### Pulizia manuale delle finestre antispam
+
+Per rimuovere i contatori scaduti dei ristoranti inattivi, eseguire questo comando su richiesta da una sessione SQL autorizzata. La soglia è calcolata all’inizio del comando. L’UPDATE modifica solo il contatore, ricontrolla la condizione dopo eventuali attese sulla riga e lascia intatte le finestre correnti. Il numero di righe aggiornate indica quante finestre sono state rimosse.
+
+```sql
+update public.swm_restaurants
+set newsletter_rate = '{}'::jsonb
+where (newsletter_rate->'bucket') < to_jsonb(
+  floor(extract(epoch from statement_timestamp()) / 600)::bigint
+)
+and jsonb_typeof(newsletter_rate->'bucket') = 'number';
+```
+
+Il comando opera sulle sole righe dei ristoranti e non è parte della migrazione o della verifica post-installazione. Nello schema versionato i trigger di inizializzazione delle categorie Menù e Drink List scattano soltanto all’inserimento. Se si introduce un trigger generico di UPDATE sul ristorante, verificare gli effetti degli aggiornamenti della sola colonna `newsletter_rate`.

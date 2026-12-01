@@ -199,3 +199,8 @@
 
 1. Applicare la migrazione della fase 3 e collaudare la creazione di piatti sul Supabase ufficiale.
 2. Pianificare il QR Code in una fase successiva.
+
+
+## Newsletter Studio – Fase 8.1
+
+L’amministratore ha installato la migrazione sul Supabase ufficiale e confermato 9/9 controlli post-installazione. Collaudo grafico pubblico e amministrativo approvato. La raccolta è disattivata per impostazione predefinita. Il push su `main` avvia il deploy Vercel Production. La [demo locale](supabase/demo/newsletter/README.md) usa tre ristoranti fittizi e un archivio isolato.

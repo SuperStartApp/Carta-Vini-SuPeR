@@ -160,3 +160,8 @@ La prenotazione è un solo collegamento facoltativo, validato in applicazione e 
 L’editor conserva i dati non salvati nelle sezioni richiudibili e mostra lo stato calcolato dal database. La carta usa la condivisione nativa, gli appunti o un link selezionabile. La pagina diretta ricava le sezioni disponibili dalla stessa risposta pubblica dell’occasione.
 
 Print Studio usa l’endpoint protetto e il template React-pdf esistenti. Un modello dedicato trasforma l’albero dell’occasione in titolo, date, condizioni, percorsi, portate, inclusioni e legenda. Per un’occasione pubblicabile, la stampa di tutti i percorsi include quelli attivi con contenuti. Si può stampare separatamente un percorso inattivo come bozza. Le occasioni programmate, scadute, disattivate o con ristorante in bozza producono documenti Bozza senza QR. PNG/JPEG del logo passano dal recupero protetto esistente. Limite di risposta 4 MB, nessuna archiviazione.
+
+
+## Newsletter Studio – Fase 8.1
+
+Il footer Wine Boutique raccoglie il consenso promozionale IT/EN per singolo ristorante. L’opzione parte disattivata e richiede URL HTTPS versionato dell’informativa e recapito per la disiscrizione. SuPeR gestisce nel pannello centrale ricerca, filtri, conteggio, paginazione, revoca e CSV/copia dei soli attivi di un ristorante. Campagne e disiscrizioni esterne restano a cura di SuPeR.

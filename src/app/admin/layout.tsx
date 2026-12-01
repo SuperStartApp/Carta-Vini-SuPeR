@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Building2, LayoutDashboard, LogOut, Settings2, Wine, Warehouse } from "lucide-react";
+import { BookOpen, Building2, LayoutDashboard, LogOut, Mail, Settings2, Wine, Warehouse } from "lucide-react";
 import { ActionForm } from "../../components/action-form";
 import { requireAdmin } from "../../lib/supabase";
 import { logout } from "../login/actions";
@@ -9,6 +9,7 @@ const navigation = [
   { href: "/admin/vini", label: "Catalogo vini", Icon: BookOpen },
   { href: "/admin/cantine", label: "Cantine", Icon: Warehouse },
   { href: "/admin/ristoranti", label: "Ristoranti", Icon: Building2 },
+  { href: "/admin/newsletter", label: "Newsletter Studio", Icon: Mail },
   { href: "/admin/anagrafiche", label: "Anagrafiche", Icon: Settings2 },
 ];
 

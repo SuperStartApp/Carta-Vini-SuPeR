@@ -1,4 +1,6 @@
 import { Mail, Phone } from "lucide-react";
+import { PublicNewsletter } from "./public-newsletter";
+import type { NewsletterSettings } from "../lib/newsletter";
 import { instagramProfileUrl } from "../lib/instagram-url";
 import type { Language } from "./public-presentation";
 
@@ -42,10 +44,13 @@ function InstagramIcon() {
   </svg>;
 }
 
-export function PublicFooter({ lang, instagramUrl }: { lang: Language; instagramUrl?: string }) {
+export function PublicFooter({ lang, instagramUrl, slug, newsletter }: {
+  lang: Language; instagramUrl?: string; slug: string; newsletter?: NewsletterSettings | null;
+}) {
   const t = labels[lang];
   const instagram = instagramUrl && instagramProfileUrl(instagramUrl);
   return <>
+    {newsletter && <PublicNewsletter key={slug} settings={newsletter} slug={slug} lang={lang} />}
     {instagram && <div className="boutique-instagram">
       <a href={instagram} target="_blank" rel="noopener noreferrer">
         <InstagramIcon />{t.instagram}

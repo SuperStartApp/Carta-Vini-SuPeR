@@ -10,6 +10,7 @@ import type { ServingMode } from "../lib/pairing-mode";
 import { emptyFilters, selectFilters, WineFilterPanel, type FilterOptions, type SelectFilter, type WineFilters } from "./public-wine-filters";
 import { PublicDishes } from "./public-dishes";
 import { PublicFooter } from "./public-footer";
+import type { NewsletterSettings } from "../lib/newsletter";
 import { ExternalImage, safeImage, translated, type Language } from "./public-presentation";
 import { PublicSpecials, specialLabels } from "./public-specials";
 import { specialPath, type SpecialPublic } from "../lib/special-menus";
@@ -25,7 +26,7 @@ export type PublicWine = {
   appellation?: Named; appellation_detail?: string; characteristics?: Label[];
 };
 export type PublicMenu = {
-  restaurant: { name: string; slug: string; logo_url?: string; primary_color: string; instagram_url?: string; show_glass_section?: boolean };
+  restaurant: { name: string; slug: string; logo_url?: string; primary_color: string; instagram_url?: string; show_glass_section?: boolean; newsletter?: NewsletterSettings | null };
   wine_categories: Label[];
   wines: PublicWine[];
   menu: PublicMenuCategory[];
@@ -401,7 +402,8 @@ export function PublicWineList({ menu, initialSpecial, initialView, initialLangu
         </section>;
       }) : renderGroups(visible.filter(wine => wine.category_id === active))}</div>
       </div>
-      <PublicFooter lang={lang} instagramUrl={menu.restaurant.instagram_url} />
+      <PublicFooter lang={lang} instagramUrl={menu.restaurant.instagram_url} slug={menu.restaurant.slug}
+        newsletter={menu.restaurant.newsletter} />
     </div>
   </main>;
 }

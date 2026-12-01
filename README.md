@@ -197,3 +197,10 @@ In **Print Studio → Menù Speciali** si scarica un PDF dell’occasione in IT 
 Se si modificano i percorsi mentre Print Studio è già aperto, ricaricare il pannello e riselezionare il percorso. Il salvataggio rigenera gli UUID interni dei percorsi e conserva ID e slug dell’occasione.
 
 L’amministratore ha installato la migrazione sul Supabase ufficiale e confermato 7/7 controlli positivi. Per trasferire il modulo seguire la [guida alla migrazione](MIGRATION_GUIDE.md).
+
+
+## Newsletter Studio
+
+In **Ristoranti → Impostazioni** inserisci l’URL HTTPS dedicato alla versione dell’informativa e il recapito per le disiscrizioni. Riporta il recapito anche nell’informativa prima di attivare la raccolta. **Newsletter Studio** mostra l’archivio centralizzato. Seleziona un ristorante e applica il filtro per scaricare il CSV Benchmark o copiare gli indirizzi attivi. Per Excel importa il CSV tramite **Dati → Da testo/CSV** e imposta `Email` come testo, così gli indirizzi che iniziano con `+` o `-` mantengono il valore originale. Dopo una revoca aggiorna anche l’eventuale lista già importata nel servizio esterno.
+
+[Avvio e collaudo della demo locale](supabase/demo/newsletter/README.md)

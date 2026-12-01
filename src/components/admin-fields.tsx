@@ -87,6 +87,16 @@ export function RestaurantForm({ restaurant }: { restaurant?: Restaurant }) {
         placeholder="https://www.instagram.com/profilo/" aria-describedby="instagram-url-info" /></label>
       <p className="note" id="instagram-url-info">Facoltativo. Lascia il campo vuoto per rimuovere il collegamento.</p>
     </fieldset>
+    <fieldset className="details grid gap-2">
+      <legend className="px-1 font-semibold">Newsletter Studio</legend>
+      <input type="hidden" name="has_newsletter_settings" value="1" />
+      <label className="check-field"><input name="newsletter_enabled" type="checkbox" defaultChecked={restaurant?.newsletter_enabled} /> Raccogli iscrizioni alla newsletter</label>
+      <label>URL HTTPS dell’informativa privacy<input type="url" name="newsletter_privacy_url" maxLength={1500}
+        defaultValue={restaurant?.newsletter_privacy_url ?? ""} /></label>
+      <label>Email per le disiscrizioni<input type="email" name="newsletter_contact_email" maxLength={254}
+        defaultValue={restaurant?.newsletter_contact_email ?? ""} /></label>
+      <p className="note">Per attivare il modulo servono entrambi i campi. Usa un URL dedicato a ogni versione dell’informativa.</p>
+    </fieldset>
     <div className="fields items-center">
       <label>Colore principale<input name="primary_color" type="color" defaultValue={restaurant?.primary_color ?? "#711f3a"} /></label>
       <label className="check-field"><input name="is_published" type="checkbox" defaultChecked={restaurant?.is_published} /> Pubblica il ristorante</label>

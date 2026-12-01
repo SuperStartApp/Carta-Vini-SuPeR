@@ -41,3 +41,12 @@ Dopo il trasferimento confrontare PDF IT/EN per tutte le sezioni e una bozza. Ve
 2. Importare prima ristoranti, catalogo vini e dizionario allergeni. Importare poi occasioni, percorsi, gruppi, portate e associazioni allergeni in quest’ordine. Preservare UUID e riferimenti, slug, ordine, revisioni, date civili e istanti di pubblicazione. Escludere dati e account dimostrativi.
 3. Confrontare conteggi, associazioni e link canonici. Verificare un’occasione pubblicata, una programmata, una scaduta e un locale senza occasioni pubblicabili. Controllare i rifiuti anonimi delle RPC amministrative e l’isolamento tra ristoranti.
 4. Dalla destinazione generare un PDF di un singolo percorso, uno con tutti i percorsi e una bozza senza QR. Verificare logo, QR, dominio e slug.
+
+
+## Trasferimento Newsletter Studio
+
+La migrazione 8.1 è già installata all’origine con 9/9 verifiche confermate. Sul progetto indipendente, escludere i dati dimostrativi e usare la [procedura di pulizia manuale](DATABASE.md#pulizia-manuale-delle-finestre-antispam) per i contatori scaduti dopo l’avvio.
+
+Applicare la migrazione 8.1 sul progetto di destinazione con le precedenti, poi eseguire il relativo SQL di verifica in sola lettura. Trasferire le impostazioni newsletter dei ristoranti e `swm_newsletter_subscriptions` nello stesso snapshot logico dei dati applicativi. Importare i ristoranti prima delle iscrizioni. Conservare UUID, date, prove di consenso, revoche e riferimenti alle versioni dell’informativa. Lo stato è una colonna generata da `revoked_at`. Escluderla dalle colonne esplicite di importazione. Inizializzare `newsletter_rate` al valore predefinito sul nuovo progetto.
+
+Gli identificativi storici di revoca sono conservati come dati di audit anche se gli account Auth ricevono altri UUID nel nuovo progetto. Configurare il valore server-side `SWM_SUPABASE_ADMIN_KEY` del progetto di destinazione prima di attivare i moduli. Con dati di prova verificare iscrizione, revoca ed export. Conservare l’archivio cifrato e riconciliare i totali per ristorante e stato prima del passaggio.

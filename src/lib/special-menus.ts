@@ -1,4 +1,5 @@
-﻿export type SpecialText = { title_it: string; title_en?: string; description_it?: string; description_en?: string };
+import type { NewsletterSettings } from "./newsletter";
+export type SpecialText = { title_it: string; title_en?: string; description_it?: string; description_en?: string };
 export type CatalogWine = { id?: string; name: string; winery: string; vintage?: number; volume_ml?: number;
   appellation?: string; appellation_detail?: string; nose_it?: string; nose_en?: string; palate_it?: string; palate_en?: string;
   image_url?: string; alcohol_pct?: number; region_it?: string; region_en?: string; grapes?: { name: string; percentage?: number }[] };
@@ -19,7 +20,7 @@ export type SpecialAdminIndex = Pick<SpecialOccasion, "id" | "slug" | "title_it"
 };
 export type SpecialIndex = Pick<SpecialOccasion, "slug" | "title_it" | "title_en">;
 export type SpecialPublic = {
-  restaurant: { name: string; slug: string; logo_url?: string; primary_color: string; instagram_url?: string };
+  restaurant: { newsletter?: NewsletterSettings | null; name: string; slug: string; logo_url?: string; primary_color: string; instagram_url?: string };
   occasions: SpecialIndex[];
   occasion: SpecialOccasion | null;
   sections?: { wine: boolean; menu: boolean; cocktail: boolean };

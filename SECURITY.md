@@ -41,3 +41,12 @@ La 5.3 è stata verificata con PostgreSQL isolato e Auth simulata nel browser. L
 ## Print Studio · Rilascio e manutenzione
 
 Dopo aggiornamenti di Sharp o Node.js, ripetere le prove isolate di redirect, DNS rebinding, indirizzi riservati, timeout, limiti di byte e pixel e decodifica. Per la verifica ospitata usare una sessione SuPeR e loghi già configurati.
+
+
+## Newsletter Studio
+
+Le proiezioni pubbliche includono esclusivamente l’URL dell’informativa quando la raccolta è attiva. Il recapito per le disiscrizioni resta nelle impostazioni amministrative. La [pulizia manuale delle finestre scadute](DATABASE.md#pulizia-manuale-delle-finestre-antispam) si esegue su richiesta e conserva i contatori correnti.
+
+Il POST applica limiti di input, consenso esplicito, controllo della provenienza quando dichiarata e campo esca. Invoca solamente `swm_newsletter_subscribe` con `SWM_SUPABASE_ADMIN_KEY` server-side. Nel database il grant EXECUTE è riservato a `service_role`. Lettura ed export usano la sessione amministrativa e la policy RLS. La revoca passa da una RPC che controlla il booleano Auth e registra `auth.uid()`. Gli export e il POST rispondono con `Cache-Control: no-store`.
+
+I limiti condivisi sono 8 tentativi per sorgente e ristorante e 120 per ristorante in una finestra di 10 minuti. La RPC blocca la riga del ristorante e applica il limite nella stessa transazione dell’iscrizione. Il contatore conserva fino a 120 impronte HMAC e viene sostituito al primo invio della finestra successiva. L’IP proviene dall’header gestito da Vercel. Fuori da Vercel o con un header invalido, gli invii condividono la stessa sorgente di ripiego per ristorante. La finestra fissa può ammettere due burst a cavallo del cambio. La soglia del ristorante può ritardare invii legittimi se viene saturata. Gli indirizzi nel filtro GET della pagina admin possono comparire nella cronologia del browser o nei log URL della piattaforma.
