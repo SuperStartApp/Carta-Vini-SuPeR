@@ -203,4 +203,7 @@
 
 ## Newsletter Studio – Fase 8.1
 
-L’amministratore ha installato la migrazione sul Supabase ufficiale e confermato 9/9 controlli post-installazione. Collaudo grafico pubblico e amministrativo approvato. La raccolta è disattivata per impostazione predefinita. Il push su `main` avvia il deploy Vercel Production. La [demo locale](supabase/demo/newsletter/README.md) usa tre ristoranti fittizi e un archivio isolato.
+- Pubblicata con `cb9ca61`. Vercel Production riuscito. L’amministratore ha installato la migrazione sul Supabase ufficiale e confermato 9/9 controlli post-installazione. Collaudo grafico pubblico e amministrativo approvato.
+- Wine Art, Enosteria del Gallo e Virgilio rispondono HTTP 200. Raccolta disattivata su tutte e tre le carte ufficiali, verificata anche nelle due RPC pubbliche. Il default dello schema copre i nuovi ristoranti. Il controllo anonimo riguarda i soli ristoranti pubblicati verificati.
+- Newsletter Studio reindirizza al login senza sessione. Download anonimo HTTP 403 e lettura anonima dell’archivio HTTP 401. Una richiesta per uno slug inesistente ha ottenuto HTTP 409 dalla RPC tramite il backend Vercel, confermando l’uso della chiave server-side senza registrare dati. Verificati anche carta vini, menù, Drink List, calici, cambio lingua e protezioni dei flussi Print, Export e Smart Service.
+- La [demo locale](supabase/demo/newsletter/README.md) usa tre ristoranti fittizi e un archivio isolato.
