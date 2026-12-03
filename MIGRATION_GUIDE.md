@@ -43,6 +43,16 @@ Dopo il trasferimento confrontare PDF IT/EN per tutte le sezioni e una bozza. Ve
 4. Dalla destinazione generare un PDF di un singolo percorso, uno con tutti i percorsi e una bozza senza QR. Verificare logo, QR, dominio e slug.
 
 
+## Trasferimento Smart Glass Pricing
+
+Applicare la [migrazione Fase 8.2](supabase/migrations/20261203000000_swm_smart_glass_pricing.sql) dopo le migrazioni Smart Service, Smart Pairing e Newsletter Studio. Far seguire il rilascio applicativo alla migrazione. Eseguire i [sette controlli in sola lettura](supabase/verify/20261203000000_swm_smart_glass_pricing.sql).
+
+Sul Supabase ufficiale l’amministratore ha già confermato l’installazione con 7/7 esiti TRUE. Questa sequenza vale per un nuovo ambiente di destinazione.
+
+Abilitare il permesso prezzi dopo il rilascio applicativo. Durante l’intervallo tra migrazione e rilascio, il default disattivato mantiene per il frontend precedente l’elenco Calici con soli prezzi positivi. Il confronto atomico del prezzo dal modulo SuPeR entra in vigore con il rilascio applicativo.
+
+Per un trasferimento con dati, conservare insieme `swm_service_settings.can_glass_prices`, `swm_restaurant_wines.glass_price` e `glass_enabled`, più gli eventi `glass_price` nello storico operativo se inclusi nel backup. Conservare il legame tra gli UUID delle membership e quelli degli account previsti dal trasferimento. Un ripristino da una versione precedente lascia il permesso prezzi disabilitato finché SuPeR non lo abilita. Verificare su un locale isolato il salvataggio, la sospensione, la revoca del permesso e il prezzo restituito dalla RPC pubblica prima del passaggio operativo.
+
 ## Trasferimento Newsletter Studio
 
 La migrazione 8.1 è già installata all’origine con 9/9 verifiche confermate. Sul progetto indipendente, escludere i dati dimostrativi e usare la [procedura di pulizia manuale](DATABASE.md#pulizia-manuale-delle-finestre-antispam) per i contatori scaduti dopo l’avvio.

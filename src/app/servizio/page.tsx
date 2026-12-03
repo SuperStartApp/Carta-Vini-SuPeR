@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Form from "next/form";
 import { redirect } from "next/navigation";
 import { ActionForm } from "../../components/action-form";
 import { serviceModules, serviceUuid, type ServiceList, type ServiceModule, type ServiceRestaurant } from "../../lib/service";
@@ -7,6 +8,7 @@ import { changeTemporaryServicePassword, serviceLogout } from "./actions";
 import { ServiceProductList } from "./product-list";
 import { PairingList } from "./pairing-list";
 import { ServiceTabs } from "./service-tabs";
+import { GlassPriceDraftNotice, ServiceLogoutButton } from "./glass-price-drafts";
 import type { PairingList as PairingData } from "../../lib/service-pairings";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +49,8 @@ export default async function ServicePage({ searchParams }: {
   const kind = params.modulo === undefined ? modules[0] : modules.find(key => key === params.modulo);
   const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
   const category = typeof params.categoria === "string" && serviceUuid.test(params.categoria) ? params.categoria.toLowerCase() : "";
-  const availability = typeof params.stato === "string" && ["available", "suspended", "unavailable"].includes(params.stato)
+  const availability = typeof params.stato === "string" && (["available", "suspended", "unavailable"].includes(params.stato)
+    || (kind === "glass" && params.stato === "no_price"))
     ? params.stato : "all";
   const requestedPage = typeof params.pagina === "string" && /^\d{1,5}$/.test(params.pagina) ? Number(params.pagina) : 1;
   const page = Math.min(10000, Math.max(1, requestedPage));
@@ -79,8 +82,9 @@ export default async function ServicePage({ searchParams }: {
     <div className="mx-auto grid max-w-2xl gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl text-bordeaux">SuPeR Smart Service</h1>
-        <ActionForm run={serviceLogout}><button className="secondary compact">Esci</button></ActionForm>
+        <ActionForm run={serviceLogout}><ServiceLogoutButton /></ActionForm>
       </header>
+      <GlassPriceDraftNotice />
       {(!result || result.error) ? <p className="error" role="alert">Verifica degli accessi non disponibile. Riprova tra poco.</p>
         : denied && <p className="error" role="alert">Accesso non autorizzato o revocato. Per assistenza contatta SuPeR.</p>}
       {restaurants.length > 1 && <nav className="panel grid gap-2" aria-label="Ristoranti autorizzati">
@@ -94,7 +98,7 @@ export default async function ServicePage({ searchParams }: {
           id: key, href: link(key), label: key === "pairings" ? "Abbinamenti" : serviceModules[key],
         }))}>
         {pairings && kind === "pairings" ? <>
-          <form action="/servizio" key={`${selected.id}:${q}:${category}:${pairingFilter}`} className="grid gap-3">
+          <Form action="/servizio" prefetch={false} key={`${selected.id}:${q}:${category}:${pairingFilter}`} className="grid gap-3">
             <input type="hidden" name="ristorante" value={selected.id} />
             <input type="hidden" name="modulo" value="pairings" />
             <label>Cerca piatto<input type="search" name="q" maxLength={100} defaultValue={q} /></label>
@@ -107,10 +111,10 @@ export default async function ServicePage({ searchParams }: {
               </select></label>
             </div>
             <button className="secondary justify-self-start">Applica filtri</button>
-          </form>
+          </Form>
           <PairingList key={`${selected.id}:${page}:${q}:${category}:${pairingFilter}`} restaurant={selected.id} dishes={pairings.items} />
         </> : list && kind && kind !== "pairings" ? <>
-          <form action="/servizio" key={`${selected.id}:${kind}:${q}:${category}:${availability}`} className="grid gap-3">
+          <Form action="/servizio" prefetch={false} key={`${selected.id}:${kind}:${q}:${category}:${availability}`} className="grid gap-3">
             <input type="hidden" name="ristorante" value={selected.id} />
             <input type="hidden" name="modulo" value={kind} />
             <label>Cerca<input name="q" type="search" maxLength={100} defaultValue={q}
@@ -120,13 +124,14 @@ export default async function ServicePage({ searchParams }: {
                 <option value="">Tutte</option>
                 {list.categories.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
               </select></label>
-              <label>Disponibilità<select name="stato" defaultValue={availability}>
+              <label>Disponibilità<select name="stato" defaultValue={availability === "no_price" && !list.can_edit_price ? "all" : availability}>
                 <option value="all">Tutti</option><option value="available">Disponibili</option>
                 <option value="suspended">Sospesi</option><option value="unavailable">Bloccati</option>
+                {kind === "glass" && list.can_edit_price && <option value="no_price">Senza prezzo</option>}
               </select></label>
             </div>
             <button className="secondary justify-self-start">Applica filtri</button>
-          </form>
+          </Form>
           <ServiceProductList key={`${selected.id}:${kind}:${page}:${q}:${category}:${availability}`}
             restaurant={selected.id} kind={kind} list={list} />
         </> : moduleResult?.error || listResult?.error || pairingResult?.error

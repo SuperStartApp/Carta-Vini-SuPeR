@@ -256,6 +256,7 @@ export function AssignmentBoard({ restaurantId, wines, assignments, refs, catego
             return changeAssignment(restaurantId, row.wine_id, form);
           }}>
             <input type="hidden" name="expected_status" value={row.status} />
+            <input type="hidden" name="expected_glass_price" value={row.glass_price ?? ""} />
             <div className="flex gap-2 justify-between flex-wrap">
               <strong>{wine?.name ?? "Vino"}{wine?.vintage ? ` · ${wine.vintage}` : ""}</strong>
               <span className="note">{wine && wineries.get(wine.winery_id)}</span>

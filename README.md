@@ -47,6 +47,14 @@ Per un PDF combinato, **Inizia ogni sezione su una nuova pagina** è facoltativa
 
 ## SuPeR Smart Service
 
+### Smart Glass Pricing · Fase 8.2
+
+In **Ristoranti → Smart Service**, **Modifica prezzi al calice** abilita l’editor, le referenze senza prezzo e il relativo contatore e filtro nel tab **Calici**. Il permesso parte disabilitato. **Disponibilità al calice** abilita i comandi **Attiva** e **Sospendi** e, da solo, mostra esclusivamente le referenze con un prezzo positivo.
+
+Il prezzo accetta la virgola decimale. Premere **Salva prezzo** per confermare, anche dopo aver svuotato il campo. Le bozze restano nel pannello durante ricerca, filtri, paginazione e cambio tab. Dopo un conflitto, usare **Usa prezzo attuale** e immettere di nuovo l’importo desiderato.
+
+La [demo locale](supabase/demo/smart-glass-pricing/README.md) include gli account per il collaudo dei permessi e i collegamenti a carta pubblica, Print Studio ed Export Studio.
+
 ### Fase 5.5 · Smart Pairing
 
 Collaudo manuale approvato. La migrazione 5.5 è installata sul Supabase ufficiale con 6/6 controlli post-installazione confermati dall’amministratore.

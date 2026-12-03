@@ -7,6 +7,13 @@ import { addServiceMembership, changeServiceMembership, saveServiceSettings } fr
 import { createServiceAccount, resetServiceAccount } from "./service-account-actions";
 import { ServiceAccountForm, ServiceLoginCopy } from "./service-account-form";
 
+const priceFormat = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+
+function glassAuditState(state: string) {
+  const { price, enabled } = JSON.parse(state) as { price: number | null; enabled: boolean };
+  return price ? `${priceFormat.format(price)} (${enabled ? "mescita abilitata" : "mescita sospesa"})` : "Senza prezzo";
+}
+
 export async function RestaurantService({ id, slug }: { id: string; slug: string }) {
   const { db } = await requireAdmin();
   const origin = publicRestaurantUrl(slug);
@@ -28,7 +35,7 @@ export async function RestaurantService({ id, slug }: { id: string; slug: string
   let accounts = new Map<string, { email: string | null; managed: boolean }>();
   let memberships: ServiceMembership[];
   let settings: ServiceSettings | null;
-  let history: { id: string; kind: ServiceModule | "pairings"; product_id: string; user_id: string; previous_state: string; new_state: string; occurred_at: string }[] | null = null;
+  let history: { id: string; kind: ServiceModule | "pairings" | "glass_price"; product_id: string; user_id: string; previous_state: string; new_state: string; occurred_at: string }[] | null = null;
   try {
     const [result, rows, audit, emails] = await Promise.all([
       db.from("swm_service_settings").select("*").eq("restaurant_id", id).maybeSingle(),
@@ -102,7 +109,9 @@ export async function RestaurantService({ id, slug }: { id: string; slug: string
     <section className="panel">
       <h2>Ultime modifiche operative</h2>
       {history?.length ? <ul className="record-list">{history.map(entry => <li className="py-2 wrap-break-word" key={entry.id}>
-        <strong>{entry.kind === "pairings" ? "Abbinamenti" : serviceModules[entry.kind]} · {entry.previous_state} → {entry.new_state}</strong>
+        <strong>{entry.kind === "glass_price"
+          ? `Prezzo al calice · ${glassAuditState(entry.previous_state)} → ${glassAuditState(entry.new_state)}`
+          : `${entry.kind === "pairings" ? "Abbinamenti" : serviceModules[entry.kind]} · ${entry.previous_state} → ${entry.new_state}`}</strong>
         <p className="note">Referenza {entry.product_id} · {memberships.find(row => row.user_id === entry.user_id)?.label ?? entry.user_id}</p>
         <time className="note" dateTime={entry.occurred_at}>{new Intl.DateTimeFormat("it-IT", {
           dateStyle: "short", timeStyle: "short", timeZone: "Europe/Rome",

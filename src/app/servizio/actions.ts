@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { publicClient, sessionClient } from "../../lib/supabase";
-import { serviceModules, serviceUuid, type ServiceModule } from "../../lib/service";
+import { parseGlassPrice, serviceModules, serviceUuid, type ServiceModule, type ServiceProduct } from "../../lib/service";
 import { dedicatedAccount, rotateServicePassword, serviceAccountAdmin, type CredentialAccount } from "../../lib/service-account-admin";
 
 export async function serviceLogin(form: FormData) {
@@ -74,4 +74,26 @@ export async function changeServiceAvailability(restaurant: string, kind: Servic
   if (error) return { error: "Salvataggio non confermato. Ricarica l’elenco prima di riprovare." };
   return data === true ? { success: "Disponibilità aggiornata." }
     : { error: "La referenza è cambiata o non è modificabile. Controlla lo stato aggiornato." };
+}
+
+export async function saveServiceGlassPrice(restaurant: string, product: string, input: string,
+  expected: Pick<ServiceProduct, "price" | "status" | "expected">) {
+  if (!serviceUuid.test(restaurant) || !serviceUuid.test(product)) return { error: "Referenza non valida." };
+  if (typeof input !== "string" || !expected || !["true", "false"].includes(expected.expected)) {
+    return { error: "Stato non valido." };
+  }
+  const price = parseGlassPrice(input);
+  if (price === undefined) return { error: "Inserisci un prezzo da 0,01 a 999.999,99 € con al massimo due decimali." };
+  const db = await sessionClient("service");
+  if (!db) return { error: "Servizio non disponibile." };
+  const identity = await db.auth.getUser();
+  if (identity.error || !identity.data.user) return { error: "Sessione non verificata. Accedi di nuovo o riprova." };
+  const { data, error } = await db.rpc("swm_service_save_glass_price", {
+    target_restaurant: restaurant, product, expected_price: expected.price,
+    expected_enabled: expected.expected === "true", expected_status: expected.status, desired_price: price,
+  }).retry(false);
+  if (error?.code === "42501") return { error: "Accesso o autorizzazione revocati." };
+  if (error) return { error: "Salvataggio non confermato. Controlla il prezzo aggiornato prima di riprovare." };
+  return data === true ? { success: "Prezzo al calice aggiornato." }
+    : { error: "La referenza è cambiata. Controlla i valori aggiornati e riparti dal prezzo attuale." };
 }

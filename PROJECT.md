@@ -162,6 +162,12 @@ L’editor conserva i dati non salvati nelle sezioni richiudibili e mostra lo st
 Print Studio usa l’endpoint protetto e il template React-pdf esistenti. Un modello dedicato trasforma l’albero dell’occasione in titolo, date, condizioni, percorsi, portate, inclusioni e legenda. Per un’occasione pubblicabile, la stampa di tutti i percorsi include quelli attivi con contenuti. Si può stampare separatamente un percorso inattivo come bozza. Le occasioni programmate, scadute, disattivate o con ristorante in bozza producono documenti Bozza senza QR. PNG/JPEG del logo passano dal recupero protetto esistente. Limite di risposta 4 MB, nessuna archiviazione.
 
 
+## Smart Glass Pricing – Fase 8.2
+
+Con il permesso `can_glass_prices`, il tab Calici elenca tutte le assegnazioni del locale. Un prezzo nullo o pari a zero ricade nel filtro **Senza prezzo**. Il permesso parte disattivato e abilita l’editor anche senza `can_glass`. Con il solo permesso `can_glass`, la RPC restituisce esclusivamente le referenze con prezzo positivo. La scrittura esplicita di un primo importo positivo abilita la mescita. Le modifiche successive conservano `glass_enabled`. La cancellazione salva `NULL` e disabilita la mescita. La disponibilità generale del vino e `show_glass_section` continuano a governare la pubblicazione.
+
+La RPC `swm_service_save_glass_price` confronta prezzo, stato generale e stato di mescita attesi. Il modulo SuPeR confronta a sua volta il prezzo iniziale dell’assegnazione. Le modifiche al prezzo eseguite da una sessione autenticata confluiscono nello storico operativo nella stessa transazione. Carta pubblica, Smart Pairing, Print Studio ed Export Studio continuano a leggere l’importo corrente dall’assegnazione. Business Studio può riutilizzare il modello di autorizzazione, confronto dei valori attesi e audit quando avrà requisiti definiti.
+
 ## Newsletter Studio – Fase 8.1
 
 Il footer Wine Boutique raccoglie il consenso promozionale IT/EN per singolo ristorante. L’opzione parte disattivata e richiede URL HTTPS versionato dell’informativa e recapito per la disiscrizione. SuPeR gestisce nel pannello centrale ricerca, filtri, conteggio, paginazione, revoca e CSV/copia dei soli attivi di un ristorante. Campagne e disiscrizioni esterne restano a cura di SuPeR.

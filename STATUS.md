@@ -201,6 +201,16 @@
 2. Pianificare il QR Code in una fase successiva.
 
 
+## Smart Glass Pricing – Fase 8.2
+
+- L’amministratore ha applicato la migrazione `20261203000000_swm_smart_glass_pricing.sql` al Supabase ufficiale e confermato 7/7 esiti TRUE, oltre al collaudo grafico e funzionale. Autorizzata la pubblicazione su `main`.
+
+- Implementati editor con salvataggio esplicito, ricerca e filtro **Senza prezzo**, bozze locali e autorizzazioni indipendenti in Calici. Aggiornato il salvataggio SuPeR con confronto del prezzo iniziale dell’assegnazione.
+- Revisione pre-installazione. Le referenze senza prezzo, il contatore e il filtro sono riservati a `can_glass_prices`. Il solo permesso disponibilità mantiene l’elenco con prezzi positivi. Verificato che SuPeR confronta il prezzo nella stessa istruzione SQL che aggiorna l’assegnazione.
+- Superati i sette controlli in sola lettura e il collaudo SQL su dati isolati. Verificati quattro lock con connessioni PostgreSQL indipendenti, per la cancellazione del prezzo e Smart Pairing, e per i salvataggi concorrenti di SuPeR e ristoratore.
+- Collaudo Chrome a 375 px superato per bozze, filtri, tutti i profili, revoca, flusso prezzi, tab pubblico, PDF pubblicato e in bozza, XLSX con abbinamenti e iscrizione Newsletter. La consultazione anonima ha eseguito una sola chiamata a `swm_public_menu`. Superate anche le regressioni SQL Newsletter e Menù Speciali.
+- La [demo locale](supabase/demo/smart-glass-pricing/README.md) include i quattro profili di permessi, il gestionale e la carta pubblica. I dati della demo sono confinati al collaudo locale.
+
 ## Newsletter Studio – Fase 8.1
 
 - Pubblicata con `cb9ca61`. Vercel Production riuscito. L’amministratore ha installato la migrazione sul Supabase ufficiale e confermato 9/9 controlli post-installazione. Collaudo grafico pubblico e amministrativo approvato.

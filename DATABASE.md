@@ -72,6 +72,18 @@ La scrittura è riservata a `swm_save_special_menu`, che controlla il booleano A
 Il PDF usa la stessa RPC amministrativa di dettaglio insieme alla lettura dei metadati del ristorante. Nessuna chiamata per portata, nessun nuovo grant per la stampa. Per una futura destinazione seguire la [guida alla migrazione](MIGRATION_GUIDE.md).
 
 
+## Smart Glass Pricing
+
+La migrazione [20261203000000](supabase/migrations/20261203000000_swm_smart_glass_pricing.sql) aggiunge `swm_service_settings.can_glass_prices` con default `false`. Le firme delle RPC operative esistenti sono preservate. `swm_service_list` espone `no_price`, `can_edit_price` e `can_toggle_glass`. L’accesso alla lista Calici e il diritto di eseguire il toggle sono verificati distintamente.
+
+La RPC esclude le referenze con prezzo nullo o zero prima di calcolare ricerca, categorie, contatori e paginazione per gli operatori con il solo permesso di disponibilità. Il gestionale SuPeR applica il prezzo atteso nella clausola `WHERE` dell’UPDATE, con `IS NULL` per un prezzo iniziale assente e uguaglianza per un importo presente.
+
+La RPC `swm_service_save_glass_price` è eseguibile da `authenticated` e verifica identità, stato account, membership, impostazioni del locale e assegnazione. Blocca membership, impostazioni e ristorante prima di ricontrollare il permesso. L’UPDATE confronta i valori attesi sulla singola assegnazione. Il trigger scrive gli eventi `glass_price` nello storico esistente con attore e valori precedenti e successivi. La RLS dello storico riserva la lettura a SuPeR. La proiezione `swm_public_menu` conserva la firma e le stesse letture.
+
+La [verifica post-installazione](supabase/verify/20261203000000_swm_smart_glass_pricing.sql) legge il catalogo PostgreSQL e restituisce sette esiti.
+
+Migrazione applicata dall’amministratore al Supabase ufficiale con 7/7 esiti TRUE confermati. Il controllo del default riguarda lo schema. L’abilitazione del permesso è una scelta per singolo locale.
+
 ## Newsletter Studio
 
 L’amministratore ha installato la migrazione 8.1 sul Supabase ufficiale e confermato 9/9 controlli in sola lettura. La migrazione non carica dati dimostrativi.

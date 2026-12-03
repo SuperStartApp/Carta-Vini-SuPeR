@@ -327,6 +327,11 @@ export async function changeAssignment(restaurantId: string, wineId: string, for
     if (!remove && typeof expected === "string" && Object.hasOwn(statuses, expected)) query = query.eq("status", expected);
     const initialGlass = form.get("initial_glass_enabled");
     if (!remove && (initialGlass === "true" || initialGlass === "false")) query = query.eq("glass_enabled", initialGlass === "true");
+    if (!remove) {
+      if (!form.has("expected_glass_price")) throw new Error("Ricarica la carta prima di riprovare.");
+      const expectedPrice = amount(form, "expected_glass_price", "Prezzo calice precedente");
+      query = expectedPrice === null ? query.is("glass_price", null) : query.eq("glass_price", expectedPrice);
+    }
     const { data, error } = await query.eq("restaurant_id", restaurantId).eq("wine_id", wineId).select("wine_id").maybeSingle();
     check(error);
     if (!data) throw new Error("La referenza è cambiata o è stata rimossa. Ricarica la carta prima di riprovare.");
