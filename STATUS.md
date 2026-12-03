@@ -206,6 +206,8 @@
 - Implementazione locale. Con più locali, Smart Service apre la selezione senza letture operative. Il passaggio tra selezione e pannello usa navigazioni documentali e un contesto di bozze distinto per locale. Con una sola associazione il pannello si apre direttamente.
 - In Chrome mobile la build precedente resta sulla selezione quando si trattiene la risposta RSC. La nuova navigazione è stata verificata senza RSC al cambio locale, anche con il blocco di quel trasporto simulato. Il riscontro del malfunzionamento originale sulla PWA installata resta da confermare sul dispositivo reale.
 - [Demo multiristorante](supabase/demo/smart-service-app/multi-restaurant.md) su porta 3084. SuPeR ha approvato la grafica e il rilascio con il login privo del contatto WhatsApp. Il recupero credenziali resta nel gestionale SuPeR. Il collaudo definitivo sulla PWA già installata è a cura di SuPeR.
+- Pubblicata su `main` con `901d77a`. [Deploy Vercel](https://vercel.com/danieles-projects-f801cfda/carta-vini-super/EtCYwR5BKGM6SWCUTHGcRrAkZkKS) riuscito. Verificata sul dominio ufficiale l’assenza del testo e del link WhatsApp dal login Smart Service. Superati lint, typecheck, build e controllo whitespace Git.
+- In Chrome le carte Wine Art, Enosteria del Gallo e Virgilio rispondono HTTP 200. Verificati manifest standalone con avvio e scope `/servizio`, quattro icone identiche agli asset del rilascio e isolamento dalle sezioni pubbliche e dal gestionale. L’accesso anonimo rimanda al login senza creare un cookie operativo. Le RPC protette provate rispondono 401. Le prove multiristorante con account autenticato sono state eseguite sul backend isolato.
 
 ## SuPeR Smart Service App – Fase 8.3
 
