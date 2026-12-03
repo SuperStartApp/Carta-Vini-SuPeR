@@ -204,6 +204,8 @@
 ## Smart Glass Pricing – Fase 8.2
 
 - L’amministratore ha applicato la migrazione `20261203000000_swm_smart_glass_pricing.sql` al Supabase ufficiale e confermato 7/7 esiti TRUE, oltre al collaudo grafico e funzionale. Autorizzata la pubblicazione su `main`.
+- Pubblicata su `main` con `3ff5a00`. Il [deploy Vercel](https://vercel.com/danieles-projects-f801cfda/carta-vini-super/8rG8FhWijkF7nSmyyr9Y6uAdr5HM) è riuscito. In Chrome le tre carte ufficiali hanno risposto HTTP 200 senza redirect. Il tab Calici corrispondeva alla proiezione pubblica, con due calici a Wine Art e nessuno al Gallo e al Virgilio. Verificati cambio lingua, abbinamenti e Drink List dove presenti, e la visibilità dei Menù Speciali.
+- In produzione le rotte protette rimandano al rispettivo login, le RPC e le tabelle riservate provate negano l’accesso anonimo (401) e Print Studio, Export Studio ed export Newsletter rispondono 403. Newsletter respinge una richiesta non valida con 400 prima della RPC. Il default del permesso è confermato dal controllo ufficiale dello schema. Il confronto concorrente SuPeR è nel commit distribuito ed è stato provato con due sessioni PostgreSQL isolate. Il collaudo in produzione non ha eseguito salvataggi autenticati o inserito dati dimostrativi.
 
 - Implementati editor con salvataggio esplicito, ricerca e filtro **Senza prezzo**, bozze locali e autorizzazioni indipendenti in Calici. Aggiornato il salvataggio SuPeR con confronto del prezzo iniziale dell’assegnazione.
 - Revisione pre-installazione. Le referenze senza prezzo, il contatore e il filtro sono riservati a `can_glass_prices`. Il solo permesso disponibilità mantiene l’elenco con prezzi positivi. Verificato che SuPeR confronta il prezzo nella stessa istruzione SQL che aggiorna l’assegnazione.
