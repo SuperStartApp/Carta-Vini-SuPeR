@@ -206,6 +206,9 @@
 - Implementazione locale della PWA Smart Service con manifest dedicato, quattro PNG dal master approvato e invito all’installazione nel login. Il pannello usa la sessione operativa esistente e funziona online senza service worker.
 - Chrome locale ha verificato l’isolamento del manifest, i PNG e la safe zone, gli header `no-store`, il blocco offline, la rilettura dopo un salvataggio senza risposta, il rinvio della ricarica con bozze Calici e Abbinamenti e la navigazione indietro dopo il logout.
 - [Demo locale](supabase/demo/smart-service-app/README.md) su porta 3083. Il collaudo browser usa rete e cambi di versione simulati. SuPeR ha approvato la grafica e autorizzato il rilascio. Il collaudo dell’installazione nativa su Android e iPhone reali è a cura di SuPeR.
+- Pubblicata su `main` con `fe1e186`. [Deploy Vercel](https://vercel.com/danieles-projects-f801cfda/carta-vini-super/EaCPQdAu4ZPThYmjnpz2mZrqE8Sk) riuscito. Sul dominio ufficiale il manifest e le quattro icone rispondono HTTP 200. Verificati nome, modalità standalone, start URL, scope, dimensioni PNG e corrispondenza byte per byte con gli asset del rilascio. L’endpoint versione risponde con l’identificativo Vercel e `no-store`.
+- In Chrome le carte Wine Art, Enosteria del Gallo e Virgilio rispondono HTTP 200. Carte, Menù, Drink List, Menù Speciali e login del gestionale sono privi dei metadati PWA Smart Service. Nel profilo anonimo non risultano service worker registrati né voci in Cache Storage.
+- Le rotte operative anonime rimandano al login Smart Service con `no-store` e la visita anonima non emette il cookie operativo. Il gestionale rimanda al proprio login. Le RPC operative verificate rispondono 401. Print Studio, Export Studio ed export Newsletter negano l’accesso anonimo con 403. Accesso autenticato e navigazione indietro dopo il logout sono stati verificati con credenziali dimostrative sul backend isolato.
 
 ## Smart Glass Pricing – Fase 8.2
 
