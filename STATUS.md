@@ -201,6 +201,12 @@
 2. Pianificare il QR Code in una fase successiva.
 
 
+## Smart Service Multi-Restaurant Experience – Fase 8.3.1
+
+- Implementazione locale. Con più locali, Smart Service apre la selezione senza letture operative. Il passaggio tra selezione e pannello usa navigazioni documentali e un contesto di bozze distinto per locale. Con una sola associazione il pannello si apre direttamente.
+- In Chrome mobile la build precedente resta sulla selezione quando si trattiene la risposta RSC. La nuova navigazione è stata verificata senza RSC al cambio locale, anche con il blocco di quel trasporto simulato. Il riscontro del malfunzionamento originale sulla PWA installata resta da confermare sul dispositivo reale.
+- [Demo multiristorante](supabase/demo/smart-service-app/multi-restaurant.md) su porta 3084. SuPeR ha approvato la grafica e il rilascio con il login privo del contatto WhatsApp. Il recupero credenziali resta nel gestionale SuPeR. Il collaudo definitivo sulla PWA già installata è a cura di SuPeR.
+
 ## SuPeR Smart Service App – Fase 8.3
 
 - Implementazione locale della PWA Smart Service con manifest dedicato, quattro PNG dal master approvato e invito all’installazione nel login. Il pannello usa la sessione operativa esistente e funziona online senza service worker.

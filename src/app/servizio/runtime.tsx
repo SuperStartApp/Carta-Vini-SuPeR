@@ -8,6 +8,9 @@ import { glassPriceChanged, GlassPriceDrafts } from "./glass-price-drafts";
 type ServiceResult = ActionResult & { uncertain?: boolean };
 type Runtime = {
   blocked: boolean;
+  hasDrafts: boolean;
+  canNavigate: boolean;
+  leave: (href: string) => void;
   run: (action: () => Promise<ServiceResult | void>) => Promise<ServiceResult | void>;
   reportDraft: (id: string, dirty: boolean) => void;
   reportSnapshot: (id: string) => void;
@@ -16,10 +19,11 @@ type Runtime = {
 const ServiceRuntimeContext = createContext<Runtime>(null!);
 export const useServiceRuntime = () => useContext(ServiceRuntimeContext);
 
-export function ServiceRuntime({ version, children }: { version: string; children: ReactNode }) {
+export function ServiceRuntime({ version, restaurant, children }: { version: string; restaurant?: string; children: ReactNode }) {
   const router = useRouter();
   const glass = useContext(GlassPriceDrafts);
   const page = useRef<HTMLDivElement>(null);
+  const leaving = useRef(false);
   const [loadedVersion] = useState(version);
   const [offline, setOffline] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
@@ -36,6 +40,19 @@ export function ServiceRuntime({ version, children }: { version: string; childre
   const recovered = verifyAfter !== undefined && snapshotId !== verifyAfter && snapshotId !== "";
   const needsVerification = uncertain && !recovered;
   const blocked = offline || unreachable || needsVerification || refreshing || (outdated && !dirty);
+  const canNavigate = !offline && !writes && !refreshing;
+  const guardExit = dirty || writes > 0 || needsVerification;
+
+  useEffect(() => {
+    if (!guardExit) return;
+    function beforeUnload(event: BeforeUnloadEvent) {
+      if (leaving.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => window.removeEventListener("beforeunload", beforeUnload);
+  }, [guardExit]);
 
   useEffect(() => {
     let active = true;
@@ -77,7 +94,11 @@ export function ServiceRuntime({ version, children }: { version: string; childre
       if (document.visibilityState === "visible") void check();
     }
     function restore(event: PageTransitionEvent) {
-      if (event.persisted) void check();
+      if (!event.persisted) return;
+      if (restaurant) {
+        leaving.current = true;
+        window.location.reload();
+      } else void check();
     }
     function conceal(event: PageTransitionEvent) {
       if (event.persisted && page.current) page.current.hidden = true;
@@ -98,7 +119,7 @@ export function ServiceRuntime({ version, children }: { version: string; childre
       window.removeEventListener("pagehide", conceal);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [retry, router, loadedVersion]);
+  }, [retry, router, loadedVersion, restaurant]);
 
   useEffect(() => {
     if (outdated && !dirty && !writes && !needsVerification && !offline && !unreachable && !refreshing) {
@@ -135,7 +156,14 @@ export function ServiceRuntime({ version, children }: { version: string; childre
     setSnapshotId(id);
   }, []);
 
-  return <ServiceRuntimeContext.Provider value={{ blocked, run, reportDraft, reportSnapshot }}>
+  function leave(href: string) {
+    if (!canNavigate || !navigator.onLine) return;
+    leaving.current = true;
+    window.location.assign(href);
+  }
+
+  return <ServiceRuntimeContext.Provider value={{ blocked, hasDrafts: dirty || needsVerification, canNavigate,
+    leave, run, reportDraft, reportSnapshot }}>
     <div onChangeCapture={event => {
       const target = event.target;
       if (target instanceof HTMLInputElement && target.form?.querySelector('input[type="password"]')) {

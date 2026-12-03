@@ -15,6 +15,7 @@ export const accounts = [
   { id: id(902), email: "prezzi@example.test", app_metadata: {} },
   { id: id(903), email: "disponibilita@example.test", app_metadata: {} },
   { id: id(904), email: "senza-permessi@example.test", app_metadata: {} },
+  { id: id(905), email: "multiristorante@example.test", app_metadata: {} },
 ].map(user => ({ ...user, role: "authenticated", aud: "authenticated", user_metadata: {}, created_at: "2026-01-01T00:00:00Z" }));
 
 export const seed = `
@@ -24,10 +25,13 @@ export const seed = `
   insert into public.swm_service_settings(restaurant_id,enabled,can_glass,can_glass_prices,can_pairings,can_wines)
   values ('${restaurants[0]}',true,true,true,true,true), ('${restaurants[1]}',true,false,true,false,false),
     ('${restaurants[2]}',true,true,false,false,false);
+  update public.swm_service_settings set can_dishes=true,can_drinks=true where restaurant_id='${restaurants[0]}';
   insert into public.swm_service_settings(restaurant_id,enabled) values ('${noPermissionsRestaurant}',true);
   insert into public.swm_service_memberships(user_id,restaurant_id,enabled) values
     ('${staffId}','${restaurants[0]}',true), ('${id(902)}','${restaurants[1]}',true),
-    ('${id(903)}','${restaurants[2]}',true), ('${id(904)}','${noPermissionsRestaurant}',true);
+    ('${id(903)}','${restaurants[2]}',true), ('${id(904)}','${noPermissionsRestaurant}',true),
+    ('${id(905)}','${restaurants[0]}',true), ('${id(905)}','${restaurants[1]}',true),
+    ('${id(905)}','${restaurants[2]}',true);
   update public.swm_restaurant_wines set glass_price=6.50 where restaurant_id='${restaurants[0]}' and wine_id='${originalWine}';
   update public.swm_restaurant_wines set glass_price=0 where restaurant_id='${restaurants[1]}';
   insert into public.swm_wines(id,name,category_id,winery_id,region_id)

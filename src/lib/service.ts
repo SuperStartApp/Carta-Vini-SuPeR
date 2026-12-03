@@ -10,7 +10,9 @@ export const serviceFeatures = {
 } as const;
 
 export type ServiceSettings = { enabled: boolean } & Record<keyof typeof serviceFeatures, boolean>;
-export type ServiceRestaurant = Omit<ServiceSettings, "enabled" | "can_glass_prices"> & { id: string; name: string };
+export type ServiceRestaurant = Omit<ServiceSettings, "enabled" | "can_glass_prices"> & {
+  id: string; name: string; logo_url?: string | null;
+};
 export type ServiceMembership = { user_id: string; enabled: boolean; label: string | null };
 
 export const serviceUuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

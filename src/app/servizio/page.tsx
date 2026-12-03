@@ -7,8 +7,10 @@ import { changeTemporaryServicePassword, serviceLogout } from "./actions";
 import { ServiceProductList } from "./product-list";
 import { PairingList } from "./pairing-list";
 import { ServiceTabs } from "./service-tabs";
-import { GlassPriceDraftNotice, ServiceLogoutButton } from "./glass-price-drafts";
-import { ServiceActionForm, ServiceSnapshot } from "./runtime";
+import { GlassPriceDraftNotice, GlassPriceDraftProvider, ServiceLogoutButton } from "./glass-price-drafts";
+import { ServiceActionForm, ServiceRuntime, ServiceSnapshot } from "./runtime";
+import { BackToRestaurants, RestaurantChooser } from "./restaurant-navigation";
+import { serviceVersion } from "./version";
 import type { PairingList as PairingData } from "../../lib/service-pairings";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +23,8 @@ export default async function ServicePage({ searchParams }: {
   const identity = await db.auth.getUser();
   if (!identity.data.user && (identity.error?.status ?? 0) < 500) redirect("/servizio/login");
   const credential = identity.data.user ? await db.rpc("swm_service_password_state").setHeader("Cache-Control", "no-store") : null;
-  if (credential?.data === "pending" && !credential.error) return <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-4 p-4">
+  if (credential?.data === "pending" && !credential.error) return <ServiceRuntime version={serviceVersion()}>
+    <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-4 p-4">
     <section className="panel">
       <h1 className="mb-3 font-serif text-3xl text-bordeaux">Cambia la password temporanea</h1>
       <ServiceSnapshot id={crypto.randomUUID()} />
@@ -33,10 +36,10 @@ export default async function ServicePage({ searchParams }: {
       </ServiceActionForm>
     </section>
     <ServiceActionForm run={serviceLogout}><button className="secondary compact">Esci</button></ServiceActionForm>
-  </main>;
+  </main></ServiceRuntime>;
   const result = identity.data.user && !credential?.error
     ? await db.rpc("swm_service_restaurants").setHeader("Cache-Control", "no-store") : null;
-  const restaurants = (result?.data ?? []) as ServiceRestaurant[];
+  const restaurants = (result?.error ? [] : result?.data ?? []) as ServiceRestaurant[];
   const params = await searchParams;
   const { ristorante } = params;
   const selected = ristorante === undefined
@@ -79,24 +82,23 @@ export default async function ServicePage({ searchParams }: {
     return `/servizio?${query}`;
   };
 
-  return <main className="min-h-dvh bg-[#faf8f8] px-4 py-5 sm:py-10">
+  return <GlassPriceDraftProvider key={selected?.id ?? "selection"}>
+    <ServiceRuntime version={serviceVersion()} restaurant={selected?.id}>
+      <main className="min-h-dvh bg-[#faf8f8] px-4 py-5 sm:py-10">
     {result && !result.error && !moduleResult?.error && !listResult?.error && !pairingResult?.error
       && <ServiceSnapshot id={crypto.randomUUID()} />}
     <div className="mx-auto grid max-w-2xl gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl text-bordeaux">SuPeR Smart Service</h1>
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <h1 className="font-serif text-xl leading-tight text-bordeaux sm:text-3xl">SuPeR Smart Service</h1>
         <ServiceActionForm run={serviceLogout}><ServiceLogoutButton /></ServiceActionForm>
       </header>
       <GlassPriceDraftNotice />
       {(!result || result.error) ? <p className="error" role="alert">Verifica degli accessi non disponibile. Riprova tra poco.</p>
         : denied && <p className="error" role="alert">Accesso non autorizzato o revocato. Per assistenza contatta SuPeR.</p>}
-      {restaurants.length > 1 && <nav className="panel grid gap-2" aria-label="Ristoranti autorizzati">
-        <h2>Seleziona ristorante</h2>
-        {restaurants.map(row => <Link key={row.id} href={`/servizio?ristorante=${row.id}`} prefetch={false}
-          className="secondary justify-start" aria-current={selected?.id === row.id ? "page" : undefined}>{row.name}</Link>)}
-      </nav>}
+      {!selected && restaurants.length > 1 && <RestaurantChooser restaurants={restaurants} />}
       {selected && <section className="panel grid min-w-0 gap-3">
-        <h2>{selected.name}</h2>
+        {restaurants.length > 1 && <BackToRestaurants />}
+        <h2 className="min-w-0 wrap-break-word font-serif text-2xl leading-tight text-bordeaux sm:text-3xl">{selected.name}</h2>
         <ServiceTabs key={selected.id} active={kind} tabs={modules.map(key => ({
           id: key, href: link(key), label: key === "pairings" ? "Abbinamenti" : serviceModules[key],
         }))}>
@@ -149,5 +151,7 @@ export default async function ServicePage({ searchParams }: {
         </ServiceTabs>
       </section>}
     </div>
-  </main>;
+      </main>
+    </ServiceRuntime>
+  </GlassPriceDraftProvider>;
 }

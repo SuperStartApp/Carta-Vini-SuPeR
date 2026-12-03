@@ -56,6 +56,10 @@ body {
   .tabs { @apply flex gap-2 overflow-x-auto pb-2; }
   .tabs :is(a, button) { @apply min-h-10 shrink-0 rounded-full border border-line px-4 py-2 text-sm font-semibold whitespace-nowrap; }
   .tabs :is([aria-current="page"], [aria-pressed="true"]) { @apply border-bordeaux bg-bordeaux text-white; }
+  .service-tabs { scrollbar-width: none; }
+  .service-tabs::-webkit-scrollbar { display: none; }
+  .service-tabs a:focus-visible { @apply outline-2 -outline-offset-2 outline-bordeaux; }
+  .service-tabs a[aria-current="page"]:focus-visible { @apply outline-white; }
   .assignment-fields { @apply grid min-w-0 flex-1 basis-72 grid-cols-2 gap-2 sm:grid-cols-3; }
   .assignment-fields label { @apply min-w-0 gap-1; }
   .assignment-fields > label:nth-child(3) { @apply col-span-2 sm:col-span-1; }

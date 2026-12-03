@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { serviceLogin } from "../actions";
 import { InstallServiceApp } from "../install-app";
-import { ServiceActionForm, ServiceSnapshot } from "../runtime";
+import { ServiceActionForm, ServiceRuntime, ServiceSnapshot } from "../runtime";
+import { serviceVersion } from "../version";
 
 export default async function ServiceLoginPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
   const { password } = await searchParams;
-  return <main className="grid min-h-dvh place-items-center bg-[#faf8f8] p-4">
+  return <ServiceRuntime version={serviceVersion()}><main className="grid min-h-dvh place-items-center bg-[#faf8f8] p-4">
     <section className="panel w-full max-w-md">
       <Image src="/servizio/icons/icon-192.png" alt="" width={120} height={120} unoptimized
         className="mb-4 rounded-lg" />
@@ -19,8 +20,6 @@ export default async function ServiceLoginPage({ searchParams }: { searchParams:
         <button className="primary">Accedi</button>
       </ServiceActionForm>
       <InstallServiceApp />
-      <p className="note mt-4">Per recuperare le credenziali, contatta SuPeR su <a className="underline"
-        href="https://wa.me/393934533500" target="_blank" rel="noopener noreferrer">WhatsApp +39 393 453 3500</a>.</p>
     </section>
-  </main>;
+  </main></ServiceRuntime>;
 }

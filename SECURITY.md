@@ -22,6 +22,8 @@ Le risposte dinamiche di Smart Service sono private e non memorizzabili nella ca
 
 Il pannello disabilita gli invii quando il dispositivo è offline. In caso di esito incerto, la verifica rilegge lo stato dal server prima di riabilitare il salvataggio. La scrittura non viene reinviata automaticamente. Il logout invalida la cache di navigazione del segmento. Se il browser ripristina una pagina dal proprio storico in memoria, la vista resta nascosta fino al nuovo riscontro del server.
 
+Il passaggio tra ristoranti avvia una nuova navigazione documentale. Il server ricontrolla la sessione e l’associazione prima di leggere moduli e dati del locale richiesto. Le bozze Calici e Abbinamenti richiedono conferma di scarto al ritorno esplicito alla selezione. Se il browser ripristina un pannello dalla memoria di navigazione, Smart Service lo nasconde e lo carica nuovamente dal server.
+
 ## Smart Glass Pricing
 
 `can_glass_prices` parte disattivato e abilita l’editor e la lettura delle referenze senza prezzo. Il comando di disponibilità richiede separatamente `can_glass`. La RPC di scrittura verifica sessione, account, membership, abilitazione e permesso del locale. Dopo aver bloccato membership, impostazioni e ristorante ripete la verifica prima dell’UPDATE, limitato alla coppia ristorante e vino.

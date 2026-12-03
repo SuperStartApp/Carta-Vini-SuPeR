@@ -168,6 +168,8 @@ Il layout di `/servizio` dichiara il manifest dedicato e l’icona Apple. L’id
 
 La PWA funziona online e usa la sessione operativa esistente. `/servizio/versione` restituisce unicamente l’identificativo del deploy Vercel o del commit, con ripiego locale. Il pannello verifica la versione all’apertura, al ritorno in primo piano e al ripristino della connessione. Se rileva un deploy diverso, rimanda la ricarica finché ci sono bozze o salvataggi in corso. Le bozze restano in memoria per la durata della vista.
 
+La Fase 8.3.1 apre direttamente il pannello per una sola associazione attiva. Con più associazioni, la schermata iniziale si limita a leggere accessi e nomi dei locali. Selezione e ritorno usano collegamenti documentali sullo stesso dominio e dentro lo scope Smart Service. Il pannello e le sue bozze sono montati per identificativo del ristorante selezionato. Il menu dei moduli continua a navigare all’interno dello stesso pannello. La RPC corrente delle associazioni non restituisce il logo. Le card usano l’icona del locale generica; un logo HTTPS già presente nel payload è facoltativo.
+
 ## Smart Glass Pricing – Fase 8.2
 
 Con il permesso `can_glass_prices`, il tab Calici elenca tutte le assegnazioni del locale. Un prezzo nullo o pari a zero ricade nel filtro **Senza prezzo**. Il permesso parte disattivato e abilita l’editor anche senza `can_glass`. Con il solo permesso `can_glass`, la RPC restituisce esclusivamente le referenze con prezzo positivo. La scrittura esplicita di un primo importo positivo abilita la mescita. Le modifiche successive conservano `glass_enabled`. La cancellazione salva `NULL` e disabilita la mescita. La disponibilità generale del vino e `show_glass_section` continuano a governare la pubblicazione.

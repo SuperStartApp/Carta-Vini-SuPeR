@@ -1,7 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { parseGlassPrice, type ServiceProduct } from "../../lib/service";
 
 type Draft = { input: string; baseline: ServiceProduct };
@@ -39,23 +38,7 @@ export function ServiceLogoutButton() {
 }
 
 export function GlassPriceDraftProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  return pathname === "/servizio" ? <DraftState>{children}</DraftState> : children;
-}
-
-function DraftState({ children }: { children: ReactNode }) {
   const [drafts, setDrafts] = useState<Drafts>({});
-  const count = Object.values(drafts).filter(glassPriceChanged).length;
-
-  useEffect(() => {
-    if (!count) return;
-    function beforeUnload(event: BeforeUnloadEvent) {
-      event.preventDefault();
-      event.returnValue = "";
-    }
-    window.addEventListener("beforeunload", beforeUnload);
-    return () => window.removeEventListener("beforeunload", beforeUnload);
-  }, [count]);
 
   function update(key: string, draft?: Draft, expected?: Draft) {
     setDrafts(current => {

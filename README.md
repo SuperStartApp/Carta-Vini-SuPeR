@@ -51,6 +51,8 @@ Per un PDF combinato, **Inizia ogni sezione su una nuova pagina** è facoltativa
 
 Dal login aprire **Installa l’app** e seguire le istruzioni per Chrome Android o Safari iPhone. L’app installata apre Smart Service sullo stesso dominio e usa le credenziali esistenti. A pannello aperto, in assenza di connessione, i nuovi salvataggi sono sospesi. Dopo un esito incerto usare **Verifica stato**. La [demo locale](supabase/demo/smart-service-app/README.md) include avvio, credenziali e prove di installazione.
 
+Con un solo ristorante il pannello si apre direttamente. Con più ristoranti, **I tuoi ristoranti** mostra i locali autorizzati. **Ristoranti** riporta alla selezione e chiede conferma prima di scartare eventuali bozze. Per provare entrambi i flussi usare la [demo multiristorante](supabase/demo/smart-service-app/multi-restaurant.md).
+
 ### Smart Glass Pricing · Fase 8.2
 
 In **Ristoranti → Smart Service**, **Modifica prezzi al calice** abilita l’editor, le referenze senza prezzo e il relativo contatore e filtro nel tab **Calici**. Il permesso parte disabilitato. **Disponibilità al calice** abilita i comandi **Attiva** e **Sospendi** e, da solo, mostra esclusivamente le referenze con un prezzo positivo.
@@ -88,7 +90,7 @@ Per il primo collaudo autorizzato con un account di prova:
 1. Scegliere un indirizzo dedicato controllato da SuPeR e un locale di prova autorizzato. Verificare la presenza dell’Account Manager nella scheda Smart Service. Il riferimento tecnico è nella [migrazione 5.3](supabase/migrations/20261127000003_swm_service_accounts.sql) e nei [cinque controlli in sola lettura](supabase/verify/20261127000003_swm_service_accounts.sql).
 2. SuPeR verifica l’identità del referente e apre **Ristoranti → Smart Service → Crea e associa account**. Inserisce il riferimento interno e l’email. L’account nasce confermato e l’associazione disabilitata. Un’email già in uso richiede verifica manuale. L’alternativa tramite UUID resta disponibile.
 3. SuPeR copia link ed email e consegna la password temporanea tramite un canale separato. La password è visibile solo al momento della generazione. SuPeR configura permessi, area e associazione. Al primo accesso il referente deve cambiare la password prima di usare Smart Service.
-4. Per il recupero, SuPeR verifica l’identità del referente e genera una nuova password temporanea dalla stessa area. Il reset riguarda tutti i locali dell’account. **Revoca accesso** agisce sul singolo locale. Il login mostra il contatto WhatsApp SuPeR.
+4. Per il recupero, SuPeR verifica l’identità del referente e genera una nuova password temporanea dalla stessa area. Il reset riguarda tutti i locali dell’account. **Revoca accesso** agisce sul singolo locale.
 5. Tenere una sessione aperta in un secondo browser. Dopo il reset verificare che la sessione precedente e la password precedente falliscano, provare il cambio obbligatorio con la nuova temporanea e verificare i permessi in sola lettura. Revocare l’associazione di prova al termine. Eventuali prove multiristorante richiedono locali e associazioni separatamente autorizzati.
 
 Riferimenti tecnici e di portabilità: [Database](DATABASE.md), [Ambienti](ENVIRONMENT.md), [Migrazione](MIGRATION_GUIDE.md), [Disaster recovery](DISASTER_RECOVERY.md) e [Sicurezza](SECURITY.md).
