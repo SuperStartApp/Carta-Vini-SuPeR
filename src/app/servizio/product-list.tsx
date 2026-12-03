@@ -6,6 +6,7 @@ import { RefreshCw } from "lucide-react";
 import { changeServiceAvailability, saveServiceGlassPrice } from "./actions";
 import { parseGlassPrice, type ServiceList, type ServiceModule, type ServiceProduct } from "../../lib/service";
 import { glassPriceChanged, GlassPriceDrafts } from "./glass-price-drafts";
+import { useServiceRuntime } from "./runtime";
 
 const money = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
 
@@ -14,25 +15,22 @@ export function ServiceProductList({ restaurant, kind, list }: {
 }) {
   const router = useRouter();
   const priceDrafts = useContext(GlassPriceDrafts);
+  const { blocked, run: runOnline } = useServiceRuntime();
   const pending = useRef(new Set<string>());
   const [saving, setSaving] = useState<string[]>([]);
   const [refreshing, refresh] = useTransition();
   const [notice, setNotice] = useState<{ error?: string; success?: string }>();
 
   async function run(row: ServiceProduct, action: () => Promise<{ error?: string; success?: string }>) {
-    if (pending.current.has(row.id)) return;
+    if (blocked || !navigator.onLine || pending.current.has(row.id)) return;
     pending.current.add(row.id);
     setSaving([...pending.current]);
     setNotice(undefined);
-    try {
-      setNotice(await action());
-    } catch {
-      setNotice({ error: "Connessione interrotta. Il salvataggio non è confermato. Aggiorna l’elenco." });
-    } finally {
-      pending.current.delete(row.id);
-      setSaving([...pending.current]);
-      refresh(() => router.refresh());
-    }
+    const outcome = await runOnline(action);
+    setNotice(outcome ?? undefined);
+    pending.current.delete(row.id);
+    setSaving([...pending.current]);
+    if (!outcome?.uncertain) refresh(() => router.refresh());
   }
 
   return <div className="grid gap-3">
@@ -94,7 +92,7 @@ export function ServiceProductList({ restaurant, kind, list }: {
                 priceDrafts.update(key, { input, baseline });
               }} />
           </label>
-          <button className="secondary compact" disabled={!draft || !changed || busy || refreshing || Boolean(conflict)
+          <button className="secondary compact" disabled={blocked || !draft || !changed || busy || refreshing || Boolean(conflict)
             || parseGlassPrice(draft.input) === undefined}>Salva prezzo</button>
           {changed && <button className="secondary compact" type="button" disabled={busy}
             onClick={() => priceDrafts.update(key)}>{conflict ? "Usa prezzo attuale" : "Annulla"}</button>}
@@ -105,7 +103,7 @@ export function ServiceProductList({ restaurant, kind, list }: {
         </form>}
         {(!glass || list.can_toggle_glass) && <button type="button" role="switch" aria-checked={available}
           aria-label={`Disponibilità di ${row.name}${row.vintage ? ` · ${row.vintage}` : ""}${row.volume_ml ? ` · ${row.volume_ml} ml` : ""}`}
-          disabled={row.blocked || withoutPrice || changed || busy || refreshing}
+          disabled={blocked || row.blocked || withoutPrice || changed || busy || refreshing}
           onClick={() => run(row, () => changeServiceAvailability(restaurant, kind, row.id, row.expected))}
           className="secondary min-h-11 min-w-19 px-2 aria-checked:border-bordeaux aria-checked:text-bordeaux">
           {busy ? "Salvo…" : row.blocked ? "Bloccato" : withoutPrice ? "Senza prezzo"

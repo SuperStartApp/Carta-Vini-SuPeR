@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { publicClient, sessionClient } from "../../lib/supabase";
 import { parseGlassPrice, serviceModules, serviceUuid, type ServiceModule, type ServiceProduct } from "../../lib/service";
 import { dedicatedAccount, rotateServicePassword, serviceAccountAdmin, type CredentialAccount } from "../../lib/service-account-admin";
@@ -20,6 +21,7 @@ export async function serviceLogout() {
   const db = await sessionClient("service");
   const result = await db?.auth.signOut({ scope: "local" });
   if (result?.error) return { error: "Uscita non riuscita. Riprova." };
+  revalidatePath("/servizio", "layout");
   redirect("/servizio/login");
 }
 
@@ -71,7 +73,7 @@ export async function changeServiceAvailability(restaurant: string, kind: Servic
     desired: glass ? (expected === "true" ? "false" : "true") : (expected === "available" ? "suspended" : "available"),
   }).retry(false);
   if (error?.code === "42501") return { error: "Accesso o autorizzazione revocati." };
-  if (error) return { error: "Salvataggio non confermato. Ricarica l’elenco prima di riprovare." };
+  if (error) return { error: "Salvataggio non confermato.", uncertain: true };
   return data === true ? { success: "Disponibilità aggiornata." }
     : { error: "La referenza è cambiata o non è modificabile. Controlla lo stato aggiornato." };
 }
@@ -93,7 +95,7 @@ export async function saveServiceGlassPrice(restaurant: string, product: string,
     expected_enabled: expected.expected === "true", expected_status: expected.status, desired_price: price,
   }).retry(false);
   if (error?.code === "42501") return { error: "Accesso o autorizzazione revocati." };
-  if (error) return { error: "Salvataggio non confermato. Controlla il prezzo aggiornato prima di riprovare." };
+  if (error) return { error: "Salvataggio non confermato.", uncertain: true };
   return data === true ? { success: "Prezzo al calice aggiornato." }
     : { error: "La referenza è cambiata. Controlla i valori aggiornati e riparti dal prezzo attuale." };
 }

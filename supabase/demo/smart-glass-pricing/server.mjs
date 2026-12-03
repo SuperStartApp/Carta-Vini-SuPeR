@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { createHmac } from "node:crypto";
 import { accounts, password, smartGlassDatabase } from "./database.mjs";
 
-const port = 55482;
+const port = Number(process.env.SWM_DEMO_API_PORT ?? 55482);
 const { as, invoke, subscribe } = await smartGlassDatabase();
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const tokens = new Map(accounts.map(user => {

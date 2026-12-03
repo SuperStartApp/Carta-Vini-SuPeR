@@ -16,6 +16,12 @@ Le sessioni del gestionale e di Smart Service usano cookie separati. Il cookie o
 - La rotazione passa da `changing` prima di aggiornare Auth. Dopo un reset lo stato diventa `pending`. Diventa `ready` dopo il cambio confermato. L’aggiornamento amministrativo di Supabase Auth revoca le sessioni dell’utente. Il confronto della versione in SQL blocca anche JWT precedenti ancora validi. Se l’esito di rotazione è incerto, verificare lo stato prima di riprovare. Un account può avere più membership. Il reset è globale e la revoca per locale.
 - La creazione conferma direttamente l’utente. Il sistema non usa flussi di recupero SMTP. Le configurazioni condivise Auth, SMTP e template restano di competenza dell’amministratore del progetto.
 
+## SuPeR Smart Service App
+
+Le risposte dinamiche di Smart Service sono private e non memorizzabili nella cache HTTP. Il manifest, le icone e l’endpoint con il solo identificativo del deploy sono pubblici. La PWA usa HTTPS e il cookie operativo già delimitato al percorso Smart Service. Il controllo versione non usa polling e nessun service worker intercetta le richieste. Prezzi, sessioni e risposte riservate non sono salvati in Cache Storage o storage locale.
+
+Il pannello disabilita gli invii quando il dispositivo è offline. In caso di esito incerto, la verifica rilegge lo stato dal server prima di riabilitare il salvataggio. La scrittura non viene reinviata automaticamente. Il logout invalida la cache di navigazione del segmento. Se il browser ripristina una pagina dal proprio storico in memoria, la vista resta nascosta fino al nuovo riscontro del server.
+
 ## Smart Glass Pricing
 
 `can_glass_prices` parte disattivato e abilita l’editor e la lettura delle referenze senza prezzo. Il comando di disponibilità richiede separatamente `can_glass`. La RPC di scrittura verifica sessione, account, membership, abilitazione e permesso del locale. Dopo aver bloccato membership, impostazioni e ristorante ripete la verifica prima dell’UPDATE, limitato alla coppia ristorante e vino.

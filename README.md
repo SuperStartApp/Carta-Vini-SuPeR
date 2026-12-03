@@ -47,6 +47,10 @@ Per un PDF combinato, **Inizia ogni sezione su una nuova pagina** è facoltativa
 
 ## SuPeR Smart Service
 
+### SuPeR Smart Service App · Fase 8.3
+
+Dal login aprire **Installa l’app** e seguire le istruzioni per Chrome Android o Safari iPhone. L’app installata apre Smart Service sullo stesso dominio e usa le credenziali esistenti. A pannello aperto, in assenza di connessione, i nuovi salvataggi sono sospesi. Dopo un esito incerto usare **Verifica stato**. La [demo locale](supabase/demo/smart-service-app/README.md) include avvio, credenziali e prove di installazione.
+
 ### Smart Glass Pricing · Fase 8.2
 
 In **Ristoranti → Smart Service**, **Modifica prezzi al calice** abilita l’editor, le referenze senza prezzo e il relativo contatore e filtro nel tab **Calici**. Il permesso parte disabilitato. **Disponibilità al calice** abilita i comandi **Attiva** e **Sospendi** e, da solo, mostra esclusivamente le referenze con un prezzo positivo.

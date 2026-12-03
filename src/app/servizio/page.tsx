@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Form from "next/form";
 import { redirect } from "next/navigation";
-import { ActionForm } from "../../components/action-form";
 import { serviceModules, serviceUuid, type ServiceList, type ServiceModule, type ServiceRestaurant } from "../../lib/service";
 import { sessionClient } from "../../lib/supabase";
 import { changeTemporaryServicePassword, serviceLogout } from "./actions";
@@ -9,6 +8,7 @@ import { ServiceProductList } from "./product-list";
 import { PairingList } from "./pairing-list";
 import { ServiceTabs } from "./service-tabs";
 import { GlassPriceDraftNotice, ServiceLogoutButton } from "./glass-price-drafts";
+import { ServiceActionForm, ServiceSnapshot } from "./runtime";
 import type { PairingList as PairingData } from "../../lib/service-pairings";
 
 export const dynamic = "force-dynamic";
@@ -24,14 +24,15 @@ export default async function ServicePage({ searchParams }: {
   if (credential?.data === "pending" && !credential.error) return <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-4 p-4">
     <section className="panel">
       <h1 className="mb-3 font-serif text-3xl text-bordeaux">Cambia la password temporanea</h1>
-      <ActionForm run={changeTemporaryServicePassword}>
+      <ServiceSnapshot id={crypto.randomUUID()} />
+      <ServiceActionForm run={changeTemporaryServicePassword}>
         <label>Password temporanea<input name="current_password" type="password" autoComplete="current-password" required /></label>
         <label>Nuova password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required /></label>
         <label>Conferma nuova password<input name="confirm_password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required /></label>
         <button className="primary">Cambia password</button>
-      </ActionForm>
+      </ServiceActionForm>
     </section>
-    <ActionForm run={serviceLogout}><button className="secondary compact">Esci</button></ActionForm>
+    <ServiceActionForm run={serviceLogout}><button className="secondary compact">Esci</button></ServiceActionForm>
   </main>;
   const result = identity.data.user && !credential?.error
     ? await db.rpc("swm_service_restaurants").setHeader("Cache-Control", "no-store") : null;
@@ -79,10 +80,12 @@ export default async function ServicePage({ searchParams }: {
   };
 
   return <main className="min-h-dvh bg-[#faf8f8] px-4 py-5 sm:py-10">
+    {result && !result.error && !moduleResult?.error && !listResult?.error && !pairingResult?.error
+      && <ServiceSnapshot id={crypto.randomUUID()} />}
     <div className="mx-auto grid max-w-2xl gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl text-bordeaux">SuPeR Smart Service</h1>
-        <ActionForm run={serviceLogout}><ServiceLogoutButton /></ActionForm>
+        <ServiceActionForm run={serviceLogout}><ServiceLogoutButton /></ServiceActionForm>
       </header>
       <GlassPriceDraftNotice />
       {(!result || result.error) ? <p className="error" role="alert">Verifica degli accessi non disponibile. Riprova tra poco.</p>

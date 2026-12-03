@@ -4,10 +4,17 @@ import { supabaseConfig } from "./lib/supabase-config";
 import { serviceCookie } from "./lib/service";
 
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const service = path === "/servizio" || path.startsWith("/servizio/");
+  if (path === "/servizio/manifest.webmanifest" || path === "/servizio/versione"
+    || path.startsWith("/servizio/icons/")) return NextResponse.next();
+
   const connection = supabaseConfig();
   let response = NextResponse.next({ request });
-  if (!connection) return response;
-  const service = request.nextUrl.pathname === "/servizio" || request.nextUrl.pathname.startsWith("/servizio/");
+  if (!connection) {
+    if (service) response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
 
   const db = createServerClient(connection.url, connection.key, {
     cookieOptions: { ...(service ? serviceCookie : {}), httpOnly: true, secure: request.nextUrl.protocol === "https:" },
@@ -22,6 +29,7 @@ export async function proxy(request: NextRequest) {
     },
   });
   await db.auth.getClaims();
+  if (service) response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 

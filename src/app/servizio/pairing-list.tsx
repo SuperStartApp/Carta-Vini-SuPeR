@@ -1,28 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActionForm } from "../../components/action-form";
 import { PairingModeSelect } from "../../components/pairing-mode-select";
 import { statuses } from "../../lib/models";
 import type { PairingDish, PairingWine } from "../../lib/service-pairings";
 import { findPairingWines, saveServicePairings } from "./pairing-actions";
+import { ServiceActionForm, useServiceRuntime } from "./runtime";
+
+const modes = (items: PairingWine[]) => items.map(w => w.mode ?? "bottle");
+const snapshot = (items: PairingWine[]) => JSON.stringify([items.map(w => w.id), modes(items)]);
 
 function wineLabel(wine: PairingWine) {
   return [wine.name, wine.winery, wine.vintage ?? "Senza annata", wine.volume_ml ? `${wine.volume_ml} ml` : "Formato non indicato", wine.category].filter(Boolean).join(" · ");
 }
 
 function PairingEditor({ restaurant, dish }: { restaurant: string; dish: PairingDish }) {
-  const [saved, setSaved] = useState(dish.wines);
-  const [wines, setWines] = useState(dish.wines);
+  const [confirmed, setConfirmed] = useState<{ source: PairingDish; wines: PairingWine[] }>();
+  const [draft, setDraft] = useState<{ baseline: string; wines: PairingWine[] }>();
   const [found, setFound] = useState<PairingWine[] | null>(null);
-  const modes = (items: PairingWine[]) => items.map(w => w.mode ?? "bottle");
-  const snapshot = (items: PairingWine[]) => JSON.stringify([items.map(w => w.id),modes(items)]);
+  const { blocked, reportDraft } = useServiceRuntime();
+  const saved = confirmed?.source === dish ? confirmed.wines : dish.wines;
+  const wines = draft?.wines ?? saved;
+  const draftKey = `${restaurant}:${dish.id}`;
+  const dirty = snapshot(saved) !== snapshot(wines);
+  const changedOnServer = draft !== undefined && draft.baseline !== snapshot(saved);
+
+  function setWines(next: PairingWine[]) {
+    setDraft(snapshot(next) === snapshot(saved) ? undefined : {
+      baseline: draft?.baseline ?? snapshot(saved),
+      wines: next,
+    });
+  }
+
+  useEffect(() => {
+    reportDraft(draftKey, dirty);
+    return () => reportDraft(draftKey, false);
+  }, [reportDraft, draftKey, dirty]);
+
   return <details className="details">
     <summary className="cursor-pointer"><strong>{dish.name}</strong> · {saved.length}/2</summary>
     <div className="mt-2 grid gap-2">
-      <ActionForm run={async () => {
+      <ServiceActionForm run={async () => {
+        if (changedOnServer) return { error: "Gli abbinamenti sono cambiati. Controlla lo stato attuale." };
         const result = await saveServicePairings(restaurant, dish.id, saved.map(w => w.id), wines.map(w => w.id), modes(saved), modes(wines));
-        if (result.success) setSaved(wines);
+        if (result.success) {
+          setConfirmed({ source: dish, wines });
+          setDraft(undefined);
+        }
         return result;
       }}>
         {[0, 1].map(slot => {
@@ -37,17 +62,25 @@ function PairingEditor({ restaurant, dish }: { restaurant: string; dish: Pairing
             </div>}
           </div>;
         })}
-        <button className="primary justify-self-start" disabled={snapshot(saved) === snapshot(wines)}>Salva abbinamenti</button>
-      </ActionForm>
+        <button className="primary justify-self-start" disabled={!dirty || changedOnServer}>Salva abbinamenti</button>
+      </ServiceActionForm>
+      {changedOnServer && <div className="grid gap-2">
+        <p role="status" className="note">Gli abbinamenti sul server sono cambiati. Controlla lo stato attuale prima di modificarli.</p>
+        <button type="button" className="secondary compact justify-self-start"
+          onClick={() => setDraft(undefined)}>Usa abbinamenti attuali</button>
+      </div>}
       <ActionForm run={async form => {
+        if (blocked || !navigator.onLine) return { error: "Verifica la connessione prima di cercare." };
         setFound(null);
-        const result = await findPairingWines(restaurant, form);
-        if (result.error) return { error: result.error };
-        setFound(result.wines ?? []);
-        return result.more ? { success: "Visualizzati i primi 30 vini. Affina la ricerca per restringere i risultati." } : {};
+        try {
+          const result = await findPairingWines(restaurant, form);
+          if (result.error) return { error: result.error };
+          setFound(result.wines ?? []);
+          return result.more ? { success: "Visualizzati i primi 30 vini. Affina la ricerca per restringere i risultati." } : {};
+        } catch { return { error: "Ricerca interrotta. Verifica la connessione." }; }
       }}>
         <label>Cerca un vino<input name="q" type="search" maxLength={100} placeholder="Nome, cantina, categoria, annata o formato" /></label>
-        <button className="secondary compact justify-self-start">Cerca vini</button>
+        <button className="secondary compact justify-self-start" disabled={blocked}>Cerca vini</button>
       </ActionForm>
       {found && (found.length ? <ul className="record-list">{found.map(wine => <li key={wine.id} className="grid gap-1">
         <span>{wineLabel(wine)}</span>

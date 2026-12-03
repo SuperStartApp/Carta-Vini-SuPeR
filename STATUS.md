@@ -201,6 +201,12 @@
 2. Pianificare il QR Code in una fase successiva.
 
 
+## SuPeR Smart Service App – Fase 8.3
+
+- Implementazione locale della PWA Smart Service con manifest dedicato, quattro PNG dal master approvato e invito all’installazione nel login. Il pannello usa la sessione operativa esistente e funziona online senza service worker.
+- Chrome locale ha verificato l’isolamento del manifest, i PNG e la safe zone, gli header `no-store`, il blocco offline, la rilettura dopo un salvataggio senza risposta, il rinvio della ricarica con bozze Calici e Abbinamenti e la navigazione indietro dopo il logout.
+- [Demo locale](supabase/demo/smart-service-app/README.md) su porta 3083. Il collaudo browser usa rete e cambi di versione simulati. SuPeR ha approvato la grafica e autorizzato il rilascio. Il collaudo dell’installazione nativa su Android e iPhone reali è a cura di SuPeR.
+
 ## Smart Glass Pricing – Fase 8.2
 
 - L’amministratore ha applicato la migrazione `20261203000000_swm_smart_glass_pricing.sql` al Supabase ufficiale e confermato 7/7 esiti TRUE, oltre al collaudo grafico e funzionale. Autorizzata la pubblicazione su `main`.

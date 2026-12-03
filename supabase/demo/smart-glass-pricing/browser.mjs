@@ -15,8 +15,8 @@ await import(pathToFileURL(join(pdfTools, "@napi-rs/canvas/index.js")).href).the
 const { getDocument } = await import(pathToFileURL(join(pdfTools, "pdfjs-dist/legacy/build/pdf.mjs")).href);
 const browser = await chromium.launch({ executablePath: process.env.SWM_DEMO_CHROME ||
   "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
-const root = "http://127.0.0.1:3082";
-const api = "http://127.0.0.1:55482";
+const root = process.env.SWM_DEMO_ROOT ?? "http://127.0.0.1:3082";
+const api = process.env.SWM_DEMO_API ?? "http://127.0.0.1:55482";
 const card = `${root}/r/${slugs[0]}`;
 const restaurantPath = `${root}/admin/ristoranti/${restaurants[0]}`;
 const service = `${root}/servizio?modulo=glass`;

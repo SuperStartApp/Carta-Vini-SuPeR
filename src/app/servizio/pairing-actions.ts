@@ -34,6 +34,6 @@ export async function saveServicePairings(restaurant: string, dish: string, expe
   }).retry(false);
   if (result.error?.code === "42501") return { error: "Accesso non autorizzato o revocato." };
   if (result.error?.code === "22023") return { error: "Uno dei vini non è più selezionabile. Ripeti la ricerca." };
-  if (result.error) return { error: "Salvataggio non confermato. Ricarica prima di riprovare." };
+  if (result.error) return { error: "Salvataggio non confermato.", uncertain: true };
   return result.data ? { success: "Abbinamenti aggiornati." } : { error: "Gli abbinamenti sono cambiati. Ricarica per vedere le modifiche." };
 }

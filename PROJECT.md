@@ -162,6 +162,12 @@ L’editor conserva i dati non salvati nelle sezioni richiudibili e mostra lo st
 Print Studio usa l’endpoint protetto e il template React-pdf esistenti. Un modello dedicato trasforma l’albero dell’occasione in titolo, date, condizioni, percorsi, portate, inclusioni e legenda. Per un’occasione pubblicabile, la stampa di tutti i percorsi include quelli attivi con contenuti. Si può stampare separatamente un percorso inattivo come bozza. Le occasioni programmate, scadute, disattivate o con ristorante in bozza producono documenti Bozza senza QR. PNG/JPEG del logo passano dal recupero protetto esistente. Limite di risposta 4 MB, nessuna archiviazione.
 
 
+## SuPeR Smart Service App – Fase 8.3
+
+Il layout di `/servizio` dichiara il manifest dedicato e l’icona Apple. L’identità, lo start URL e lo scope usano `/servizio` per includere il percorso canonico senza slash finale. Le icone quadrate derivano dal master SuPeR, su sfondo `#801D3B`. La variante maskable conserva il marchio nel cerchio centrale con raggio pari al 40% della dimensione.
+
+La PWA funziona online e usa la sessione operativa esistente. `/servizio/versione` restituisce unicamente l’identificativo del deploy Vercel o del commit, con ripiego locale. Il pannello verifica la versione all’apertura, al ritorno in primo piano e al ripristino della connessione. Se rileva un deploy diverso, rimanda la ricarica finché ci sono bozze o salvataggi in corso. Le bozze restano in memoria per la durata della vista.
+
 ## Smart Glass Pricing – Fase 8.2
 
 Con il permesso `can_glass_prices`, il tab Calici elenca tutte le assegnazioni del locale. Un prezzo nullo o pari a zero ricade nel filtro **Senza prezzo**. Il permesso parte disattivato e abilita l’editor anche senza `can_glass`. Con il solo permesso `can_glass`, la RPC restituisce esclusivamente le referenze con prezzo positivo. La scrittura esplicita di un primo importo positivo abilita la mescita. Le modifiche successive conservano `glass_enabled`. La cancellazione salva `NULL` e disabilita la mescita. La disponibilità generale del vino e `show_glass_section` continuano a governare la pubblicazione.
