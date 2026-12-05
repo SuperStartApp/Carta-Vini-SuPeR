@@ -2,6 +2,9 @@
 
 ## Smart Multi Menu · Fase 8.4
 
+- Rilascio applicativo `c19e2dd` pubblicato su `main` e verificato su Vercel Production (`dpl_6boVjDSS66fxyBUVjbTGaTs6668L`). Le tre carte ufficiali rispondono HTTP 200 sugli URL canonici dei QR. Verificati i link storici alle sezioni e i link diretti ai menù pubblicabili.
+- Sul dominio ufficiale verificati redirect di Smart Service e Newsletter Studio, rifiuto anonimo dei download Print, Export e Newsletter, rifiuto anonimo delle letture riservate, manifest PWA e quattro icone identiche al rilascio. La navigazione multiristorante autenticata e la protezione delle bozze sono state collaudate in Chrome su un database isolato.
+
 - Collaudo grafico e funzionale della carta pubblica e della creazione dei menù approvato da SuPeR. Il predefinito assorbe le categorie esistenti conservando gli ID, i piatti, i prezzi, gli allergeni e gli abbinamenti. Gestionale, pubblico, Smart Service, PDF e XLSX gestiscono il menù come selezione indipendente.
 - In demo, Chrome ha verificato l’apertura diretta IT/EN, una sola chiamata pubblica, il ritorno dal vino, la creazione e la disattivazione di un menù, categorie omonime, salvataggi e bozze, selezione multiristorante, paginazione SQL, PDF combinato e in bozza ed esportazione filtrata. Verifiche SQL 10/10 e sei attese per lock osservate su due connessioni PostgreSQL native.
 - Superati lint, typecheck, build e `git diff --check`. Superati i controlli SQL di Smart Glass Pricing, Newsletter Studio e Menù Speciali e il collaudo browser di Smart Glass Pricing con lo schema 8.4.
