@@ -9,11 +9,21 @@ Questo inventario deriva dalle migrazioni versionate. Il database ufficiale è c
 | Geografia e cantine | `swm_countries` → `swm_regions`. `swm_wineries` può riferirsi a una regione. La nazione del vino deriva dalla sua regione, indipendentemente dalla regione di riferimento della cantina. |
 | Catalogo | `swm_wines` riferisce `swm_wine_categories`, `swm_wineries`, `swm_regions` e facoltativamente `swm_appellations`. `swm_wine_grapes`, `swm_wine_aging` e `swm_wine_characteristic_links` collegano il vino a `swm_grapes`, `swm_aging_methods` e `swm_wine_characteristics`. I legami tecnici del vino hanno cancellazione a cascata. |
 | Ristoranti e carta vini | `swm_restaurants` conserva slug, pubblicazione, tema e opzioni Calici, Drink e Instagram. `swm_restaurant_wines` associa ristorante e vino e contiene prezzi, disponibilità e mescita. Il riferimento al vino blocca la cancellazione dal catalogo. `swm_restaurant_wine_categories` ordina le categorie per ristorante. |
-| Menù | `swm_menu_categories` e `swm_dishes` sono legate al ristorante. Il vincolo composto impedisce categorie di altri locali e la rimozione di una categoria con piatti. `swm_dish_allergens` collega piatti e `swm_allergens`. `swm_dish_pairings` lega il piatto all’assegnazione del vino nello stesso locale con riferimenti composti. |
+| Menù | `swm_menus` appartiene al ristorante, con un predefinito creato dal trigger. Le categorie referenziano il menù con `(restaurant_id, menu_id)` e il nome italiano è univoco nel menù. I piatti referenziano la categoria con un vincolo composto che ne impedisce la rimozione se contiene piatti. `swm_dish_allergens` collega piatti e `swm_allergens`. `swm_dish_pairings` lega il piatto all’assegnazione del vino nello stesso locale con riferimenti composti. |
 | Drink List | `swm_cocktail_categories`, `swm_cocktails` e `swm_cocktail_allergens` conservano categorie, bevande e collegamenti agli allergeni con riferimenti circoscritti al locale. La carta pubblica applica il flag del ristorante e la disponibilità. |
 | Smart Service | `swm_service_settings` conserva abilitazione e permessi per locale. `swm_service_memberships` associa `auth.users.id` e ristorante, con chiave composta e associazione inizialmente disabilitata. `swm_service_accounts` usa `auth.users.id` come PK e FK e conserva email, versione credenziali e stato `pending`, `ready` o `changing`. Entrambe le FK verso Auth hanno cancellazione a cascata. `swm_service_audit_log` riferisce il locale e conserva UUID di attore e prodotto come riferimenti storici senza FK verso utente o prodotto. |
 
 Gli indici coprono, tra gli altri, le assegnazioni per vino, cantina, regione, denominazione, categorie di piatti e bevande, abbinamenti, membership per locale e storico per locale e data. Le migrazioni sono la fonte per definizioni, indici, check, default e vincoli compositi. Prima del trasferimento verificare anche gli URL di immagini nei dati. Il repository non definisce bucket o policy Storage.
+
+## Smart Multi Menu
+
+L’amministratore ha applicato `20261205000000_swm_multi_menu.sql` al Supabase ufficiale e ha confermato 10/10 verifiche post-installazione.
+
+La [migrazione 8.4](supabase/migrations/20261205000000_swm_multi_menu.sql) crea il livello menù in una transazione e aggiorna solo il nuovo riferimento nelle categorie già presenti. Un indice parziale protegge l’unicità del predefinito. La chiave composta impedisce assegnazioni di categorie a menù di altri locali. Il gestionale può leggere, aggiungere e aggiornare i dati editoriali via RLS `swm_admin`. La cancellazione diretta dei menù e la modifica di ID e del flag tecnico del predefinito non sono concesse al ruolo applicativo. Anche una cancellazione privilegiata richiede lo svuotamento delle categorie, salvo la rimozione del ristorante a monte.
+
+Il salvataggio atomico `swm_save_dish` verifica il perimetro del menù quando il client fornisce `menu_id`. Il parametro è facoltativo per i client precedenti. Gli inserimenti categoria privi di `menu_id` usano il predefinito. Gli overload di `swm_service_list` per Piatti e `swm_service_pairing_dishes` accettano `target_menu`. Le firme storiche restano disponibili e gli aggiornamenti di disponibilità e abbinamenti continuano a usare gli stessi ID e i controlli concorrenti esistenti.
+
+[Controlli SQL Fase 8.4](supabase/verify/20261205000000_swm_multi_menu.sql) e [demo isolata](supabase/demo/multi-menu/README.md).
 
 ## RPC e autorizzazioni
 

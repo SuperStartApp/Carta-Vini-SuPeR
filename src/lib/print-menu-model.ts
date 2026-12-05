@@ -1,5 +1,5 @@
 import type { PublicMenu } from "../components/public-wine-list";
-import type { Allergen, PublicDish } from "./menu";
+import { publicOrdinaryMenus, type Allergen, type PublicDish, type PublicMenuCategory } from "./menu";
 import { printLabels, type PrintOptions, type PrintSection } from "./print-wine-options";
 import { printTranslation, printWineList, type PrintWine } from "./print-wine-model";
 
@@ -10,7 +10,7 @@ export const printCopy = {
     legend: "Allergen guide", suggested: "Suggested wine pairings", qr: "Digital menu", warning: "If you have an allergy or intolerance, ask our staff for more information and to check the risk of cross-contact." },
 } as const;
 
-export type PrintMenu = { restaurant: string; draft: boolean; title: string; rows: PrintWine[]; accent: string;
+export type PrintMenu = { restaurant: string; draft: boolean; title: string; subtitle?: string; rows: PrintWine[]; accent: string;
   omitted: PrintSection[]; logo?: Buffer; qr?: { url: string; size: number; dark: number[] };
   occasion?: { dates: string; introduction: string; conditions: string } };
 
@@ -40,7 +40,7 @@ export function printMenu(source: PublicMenu, options: PrintOptions, flags: { dr
       mode !== "bottle" && wine.glass_price && wine.glass_price > 0 && `${translations.glass} ${prices.format(wine.glass_price)}`];
     return [`${wine.name} · ${parts.filter(Boolean).join(" · ")}`];
   }) : undefined;
-  const rowsFor = (section: PrintSection): PrintWine[] => {
+  const rowsFor = (section: PrintSection, categories: PublicMenuCategory[] = []): PrintWine[] => {
     if (section === "wines" || section === "glass") {
       if (section === "glass" && !flags.glass) return [];
       return printWineList(source.restaurant.name,flags.draft,source.wine_categories ?? [],
@@ -48,8 +48,8 @@ export function printMenu(source: PublicMenu, options: PrintOptions, flags: { dr
         { language, glass: section === "glass", descriptions: options.descriptions }).wines;
     }
     if (section === "drinks" && !flags.drinks) return [];
-    const categories = section === "menu" ? source.menu : (source.cocktails ?? []).map(category => ({ ...category, dishes: category.cocktails }));
-    return (categories ?? []).flatMap(category => category.dishes.map((item,i) => {
+    const groups = section === "menu" ? categories : (source.cocktails ?? []).map(category => ({ ...category, dishes: category.cocktails }));
+    return groups.flatMap(category => category.dishes.map((item,i) => {
       const ids = [...new Set(item.allergens.map(allergen => { allergens.set(allergen.id,allergen); return allergen.id; }))].sort((a,b) => a-b);
       const name = t(category.name_it,category.name_en);
       return { id: item.id, name: t(item.name_it,item.name_en), details: "", price: prices.format(item.price),
@@ -59,14 +59,20 @@ export function printMenu(source: PublicMenu, options: PrintOptions, flags: { dr
         pairings: "paired_wine_ids" in item ? pairings(item as PublicDish) : undefined };
     }));
   };
-  const sections = options.sections.map(section => ({ section, rows: rowsFor(section) }));
+  const menus = publicOrdinaryMenus(source).filter(menu => !options.menuIds || options.menuIds.includes(menu.id));
+  const sections = options.sections.flatMap<{ section: PrintSection; id: string; title: string; subtitle: string; rows: PrintWine[] }>(section => section === "menu" ? menus.map(menu => ({
+    section, id: menu.id, title: options.menuTitles?.[menu.id] || (menus.length === 1 ? options.titles.menu : undefined) || t(menu.name_it, menu.name_en),
+    subtitle: t(menu.subtitle_it, menu.subtitle_en), rows: rowsFor(section, menu.categories),
+  })) : [{ section, id: section, title: label(section), subtitle: "", rows: rowsFor(section) }]);
   const present = sections.filter(section => section.rows.length);
-  const rows: PrintWine[] = present.flatMap(({ section, rows }, sectionIndex) => rows.map((row,i) => ({ ...row, id: `${section}-${row.id}`,
-    headings: i === 0 && present.length > 1 ? [{ level: "section" as const, text: label(section) },...row.headings] : row.headings,
+  const rows: PrintWine[] = present.flatMap(({ id, title, subtitle, rows }, sectionIndex) => rows.map((row,i) => ({ ...row, id: `${id}-${row.id}`,
+    headings: i === 0 && present.length > 1
+      ? [{ level: "section" as const, text: title }, ...(subtitle ? [{ level: "subtitle" as const, text: subtitle }] : []), ...row.headings] : row.headings,
     pageBreak: options.separatePages && sectionIndex > 0 && i === 0,
-    continuation: [present.length > 1 && i > 0 && label(section),row.continuation].filter(Boolean).join(" · "),
+    continuation: [present.length > 1 && i > 0 && title,row.continuation].filter(Boolean).join(" · "),
   })));
   rows.push(...printAllergenRows(allergens.values(),language));
-  return { restaurant: source.restaurant.name, draft: flags.draft, title: present.length === 1 ? label(present[0].section) : translations.combined,
-    rows, accent, omitted: sections.filter(section => !section.rows.length).map(({ section }) => section) };
+  return { restaurant: source.restaurant.name, draft: flags.draft, title: present.length === 1 ? present[0].title : translations.combined,
+    subtitle: present.length === 1 ? present[0].subtitle : undefined,
+    rows, accent, omitted: options.sections.filter(section => !present.some(item => item.section === section)) };
 }

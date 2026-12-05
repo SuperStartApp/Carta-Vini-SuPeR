@@ -45,6 +45,14 @@ Descrizioni, abbinamenti e QR pubblico sono facoltativi. Gli allergeni registrat
 
 Per un PDF combinato, **Inizia ogni sezione su una nuova pagina** è facoltativa e inizialmente disattivata. La legenda allergeni segue i contenuti nell’ultima sezione e usa lo spazio disponibile. Gli abbinamenti disponibili sono raccolti sotto una breve etichetta nella lingua del documento.
 
+## Smart Multi Menu · Fase 8.4
+
+Nella scheda del ristorante, aprire **Menù → Gestisci i menù** per aggiungere un menù ordinario e modificarne testi IT/EN, posizione e attivazione. Con più menù, il selettore circoscrive categorie, piatti e ricerca. Il pulsante **Apri il menù pubblico** usa il collegamento stabile del singolo menù. La carta pubblica mostra un tab per ogni menù attivo con piatti disponibili.
+
+In Smart Service il selettore compare dentro **Menù** e **Abbinamenti** se il locale ha più menù. In Print Studio selezionare **Menù** e scegliere le sezioni da stampare. Per includere un menù inattivo su un ristorante pubblicato, scegliere **Stampa come bozza**. Export Studio può filtrare piatti e abbinamenti per menù.
+
+Lo schema 8.4 è installato sul Supabase ufficiale con 10/10 controlli confermati da SuPeR. Per provare creazione e modifica dei menù con dati fittizi, usare la [demo isolata](supabase/demo/multi-menu/README.md). La [guida al trasferimento](MIGRATION_GUIDE.md#smart-multi-menu--fase-84) descrive importazione e verifiche.
+
 ## SuPeR Smart Service
 
 ### SuPeR Smart Service App · Fase 8.3

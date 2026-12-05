@@ -162,6 +162,16 @@ L’editor conserva i dati non salvati nelle sezioni richiudibili e mostra lo st
 Print Studio usa l’endpoint protetto e il template React-pdf esistenti. Un modello dedicato trasforma l’albero dell’occasione in titolo, date, condizioni, percorsi, portate, inclusioni e legenda. Per un’occasione pubblicabile, la stampa di tutti i percorsi include quelli attivi con contenuti. Si può stampare separatamente un percorso inattivo come bozza. Le occasioni programmate, scadute, disattivate o con ristorante in bozza producono documenti Bozza senza QR. PNG/JPEG del logo passano dal recupero protetto esistente. Limite di risposta 4 MB, nessuna archiviazione.
 
 
+## Smart Multi Menu – Fase 8.4
+
+SuPeR ha approvato la fase e verificato l’installazione dello schema 8.4 sul Supabase ufficiale con 10/10 controlli positivi.
+
+Ogni ristorante ha un menù ordinario predefinito e può aggiungere menù identificati da UUID stabile. Il menù contiene titoli, sottotitoli IT/EN, posizione e flag di attivazione. Le categorie sono univoche per nome italiano all’interno di ciascun menù e mantengono il proprio ordine. I piatti ereditano il menù dalla categoria e conservano disponibilità, prezzo, traduzioni e le associazioni esistenti. La carta vini resta condivisa a livello di ristorante.
+
+La carta pubblica usa una sola `swm_public_menu`, anche con più menù. Il campo storico `menu` contiene le categorie pubblicabili del predefinito. `menus` contiene il predefinito come metadati e gli altri menù con le rispettive categorie. Si espongono solo sezioni attive e popolate. `?sezione=<uuid>` permette l’apertura diretta. Il passaggio tra menù usa i dati già caricati, e il ritorno dal vino riapre il piatto nel suo menù.
+
+Smart Service applica il filtro per menù in SQL prima di contare e paginare, con i permessi esistenti. Print Studio può combinare menù con le altre sezioni, anche in bozza. Export Studio mantiene i fogli esistenti e aggiunge nome e ID del menù a Piatti e Abbinamenti. Menù Speciali mantiene tabelle, navigazione dedicata, verifica delle occasioni e PDF distinti. La fase non aggiunge pubblicazione oraria. Business Studio, Inventario e Margini restano in standby.
+
 ## SuPeR Smart Service App – Fase 8.3
 
 Il layout di `/servizio` dichiara il manifest dedicato e l’icona Apple. L’identità, lo start URL e lo scope usano `/servizio` per includere il percorso canonico senza slash finale. Le icone quadrate derivano dal master SuPeR, su sfondo `#801D3B`. La variante maskable conserva il marchio nel cerchio centrale con raggio pari al 40% della dimensione.

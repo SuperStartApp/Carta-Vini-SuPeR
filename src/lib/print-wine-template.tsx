@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
   intro: { marginBottom: 19, borderBottomWidth: 0.55, borderBottomColor: "#c9b8be", paddingBottom: 17, textAlign: "center" },
   restaurant: { fontFamily: "Helvetica-Bold", fontSize: 10, letterSpacing: 1.35, marginBottom: 8 },
   title: { fontFamily: "Times-Roman", fontSize: 43, lineHeight: 1.03 },
+  subtitle: { color: "#645961", fontFamily: "Helvetica-Oblique", fontSize: 10, marginTop: 5, marginBottom: 5 },
   logo: { width: 112, height: 54, objectFit: "contain", alignSelf: "center", marginBottom: 12 },
   draft: { marginTop: 6, fontFamily: "Helvetica-Oblique", fontSize: 9, color: "#645961" },
   section: { fontFamily: "Times-Roman", fontSize: 30, marginTop: 18, marginBottom: 4 },
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
   priceLabel: { textAlign: "right", fontSize: 8.5, color: "#51454c", marginTop: 3 },
 });
 
-const compactSpace = { category: 13, country: 8, region: 5, winery: 5, section: 18, legend: 10 };
+const compactSpace = { category: 13, country: 8, region: 5, winery: 5, section: 18, subtitle: 5, legend: 10 };
 
 function firstWineContext(children: ReactNode, contexts: Map<string, string>) {
   for (const child of Children.toArray(children)) {
@@ -78,6 +79,7 @@ export function PrintWineDocument({ model, options }: { model: PrintMenu; option
         {model.logo && <PdfImage src={model.logo} style={styles.logo} />}
         <Text style={[styles.restaurant,ink]}>{model.restaurant}</Text>
         <Text style={styles.title}>{model.title}</Text>
+        {model.subtitle && <Text style={styles.subtitle}>{model.subtitle}</Text>}
         {model.occasion?.dates && <Text style={[styles.dates,ink]}>{model.occasion.dates}</Text>}
         {model.draft && <Text style={styles.draft}>{copy.draft}</Text>}
         {qr && <View style={styles.qr}>

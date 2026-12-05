@@ -24,6 +24,10 @@ Il pannello disabilita gli invii quando il dispositivo è offline. In caso di es
 
 Il passaggio tra ristoranti avvia una nuova navigazione documentale. Il server ricontrolla la sessione e l’associazione prima di leggere moduli e dati del locale richiesto. Le bozze Calici e Abbinamenti richiedono conferma di scarto al ritorno esplicito alla selezione. Se il browser ripristina un pannello dalla memoria di navigazione, Smart Service lo nasconde e lo carica nuovamente dal server.
 
+## Smart Multi Menu
+
+RLS limita l’accesso diretto a `swm_menus` agli amministratori SuPeR. Le categorie sono legate al menù dalla chiave composta con il ristorante. L’accesso operativo richiede la membership e il permesso già previsti per Menù o Abbinamenti. Le RPC estese applicano il filtro del menù dentro il ristorante autorizzato. La consultazione anonima passa da `swm_public_menu` ed espone i menù attivi con piatti disponibili. I download Print Studio ed Export Studio richiedono la sessione amministrativa esistente.
+
 ## Smart Glass Pricing
 
 `can_glass_prices` parte disattivato e abilita l’editor e la lettura delle referenze senza prezzo. Il comando di disponibilità richiede separatamente `can_glass`. La RPC di scrittura verifica sessione, account, membership, abilitazione e permesso del locale. Dopo aver bloccato membership, impostazioni e ristorante ripete la verifica prima dell’UPDATE, limitato alla coppia ristorante e vino.

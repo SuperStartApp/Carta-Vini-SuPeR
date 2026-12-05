@@ -3,7 +3,9 @@ import { createHmac } from "node:crypto";
 import { accounts, password, smartGlassDatabase } from "./database.mjs";
 
 const port = Number(process.env.SWM_DEMO_API_PORT ?? 55482);
-const { as, invoke, subscribe } = await smartGlassDatabase();
+const multiMenu = process.env.SWM_DEMO_MULTI_MENU === "1";
+const { as, invoke, subscribe } = multiMenu
+  ? await (await import("../multi-menu/database.mjs")).multiMenuDatabase() : await smartGlassDatabase();
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const tokens = new Map(accounts.map(user => {
   const payload = [encode({ alg: "HS256", typ: "JWT" }), encode({
@@ -33,6 +35,12 @@ const tables = new Set([
   "swm_cocktails","swm_cocktail_categories","swm_dish_pairings","swm_allergens","swm_dish_allergens","swm_cocktail_allergens",
   "swm_service_settings","swm_service_memberships","swm_service_audit_log","swm_newsletter_subscriptions",
 ]);
+if (multiMenu) {
+  tables.add("swm_menus");
+  rpc.swm_service_menus = ["target_restaurant"];
+  rpc.swm_save_dish = ["dish_data","allergen_ids","wine_ids"];
+}
+
 const scalarFields = new Set(["id","restaurant_id","wine_id","user_id","status","glass_enabled","glass_price","slug","language"]);
 const writable = {
   swm_restaurant_wines: ["bottle_price","glass_price","glass_enabled","status"],
@@ -41,6 +49,12 @@ const writable = {
   swm_service_memberships: ["enabled","label"],
   swm_service_settings: ["restaurant_id","enabled","can_glass","can_glass_prices","can_wines","can_dishes","can_drinks","can_pairings"],
 };
+if (multiMenu) {
+  scalarFields.add("menu_id");
+  writable.swm_menus = ["restaurant_id","name_it","name_en","subtitle_it","subtitle_en","position","active"];
+  writable.swm_menu_categories = ["restaurant_id","menu_id","name_it","name_en","position"];
+  writable.swm_dishes = ["price","status","position"];
+}
 const wineProjection = `to_jsonb(t) || jsonb_build_object('wine', (
   select to_jsonb(w) || jsonb_build_object('category',to_jsonb(c),'winery',to_jsonb(b),
     'region',to_jsonb(r)||jsonb_build_object('country',to_jsonb(n)),
@@ -93,6 +107,9 @@ createServer(async (req, res) => {
     if (Object.hasOwn(rpc, name)) {
       const values = rpc[name].map(key => input[key] ?? null);
       if (name === "swm_service_pairing_wines") values[1] ??= "";
+      if (multiMenu && ["swm_service_list","swm_service_pairing_dishes"].includes(name) && Object.hasOwn(input,"target_menu")) {
+        values.push(input.target_menu);
+      }
       const marks = values.map((_, n) => "$" + (n + 1)).join(",");
       const rows = await run(async tx => (await tx.query(rowFunctions.has(name)
         ? `select * from public.${name}(${marks})` : `select public.${name}(${marks}) as value`, values)).rows);
@@ -107,11 +124,25 @@ createServer(async (req, res) => {
       if (condition.startsWith("eq.")) predicates.push(`t.${field}=${parameter(condition.slice(3))}`);
       if (condition === "is.null") predicates.push(`t.${field} is null`);
     }
+    const categoryMenu = url.searchParams.get("category.menu_id");
+    if (multiMenu && name === "swm_dishes" && categoryMenu?.startsWith("eq.")) {
+      predicates.push(`exists (select 1 from public.swm_menu_categories c
+        where c.restaurant_id=t.restaurant_id and c.id=t.category_id and c.menu_id=${parameter(categoryMenu.slice(3))})`);
+    }
     const where = predicates.length ? "where " + predicates.join(" and ") : "";
     const keys = (writable[name] ?? []).filter(key => Object.hasOwn(input, key));
     if (req.method === "PATCH" && keys.length && predicates.length) {
       const set = keys.map(key => `${key}=${parameter(input[key])}`).join(",");
       const { rows } = await run(tx => tx.query(`update public.${name} t set ${set} ${where} returning *`, values));
+      return send(single ? rows[0] ?? null : rows);
+    }
+    if (multiMenu && req.method === "POST" && keys.length && ["swm_menus","swm_menu_categories"].includes(name)) {
+      const marks = keys.map(key => parameter(input[key])).join(",");
+      const { rows } = await run(tx => tx.query(`insert into public.${name}(${keys.join(",")}) values(${marks}) returning id`, values));
+      return send(single ? rows[0] ?? null : rows, 201);
+    }
+    if (multiMenu && req.method === "DELETE" && predicates.length && ["swm_menu_categories","swm_dishes"].includes(name)) {
+      const { rows } = await run(tx => tx.query(`delete from public.${name} t ${where} returning id`, values));
       return send(single ? rows[0] ?? null : rows);
     }
     if (req.method === "POST" && name === "swm_service_settings") {
@@ -125,7 +156,14 @@ createServer(async (req, res) => {
     const selected = url.searchParams.get("select") ?? "";
     let projection = "to_jsonb(t)";
     if (name === "swm_restaurant_wines" && selected.includes("wine:")) projection = wineProjection;
-    if (["swm_dishes","swm_cocktails"].includes(name) && selected.includes("category:")) {
+    if (multiMenu && name === "swm_dishes" && selected.includes("category:")) {
+      projection += ` || jsonb_build_object('category',(select to_jsonb(c) || jsonb_build_object('menu',to_jsonb(m))
+        from public.swm_menu_categories c join public.swm_menus m on m.restaurant_id=c.restaurant_id and m.id=c.menu_id
+        where c.restaurant_id=t.restaurant_id and c.id=t.category_id),
+        'allergens',coalesce((select jsonb_agg(jsonb_build_object('allergen',to_jsonb(a)))
+          from public.swm_dish_allergens l join public.swm_allergens a on a.id=l.allergen_id
+          where l.restaurant_id=t.restaurant_id and l.dish_id=t.id),'[]'::jsonb))`;
+    } else if (["swm_dishes","swm_cocktails"].includes(name) && selected.includes("category:")) {
       const categories = name === "swm_dishes" ? "swm_menu_categories" : "swm_cocktail_categories";
       projection += ` || jsonb_build_object('category',(select to_jsonb(c) from public.${categories} c
         where c.id=t.category_id and c.restaurant_id=t.restaurant_id),'allergens','[]'::jsonb)`;
@@ -145,4 +183,4 @@ createServer(async (req, res) => {
   } catch (error) {
     return send({ code: error.code, message: error.message }, error.code === "42501" ? 403 : 400);
   }
-}).listen(port, "127.0.0.1", () => console.log(`API demo Smart Glass Pricing su http://127.0.0.1:${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`API demo ${multiMenu ? "Smart Multi Menu" : "Smart Glass Pricing"} su http://127.0.0.1:${port}`));

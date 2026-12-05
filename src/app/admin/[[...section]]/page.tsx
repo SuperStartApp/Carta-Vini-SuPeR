@@ -5,6 +5,7 @@ import { ReferenceEditor, RestaurantForm } from "../../../components/admin-field
 import { AssignmentBoard, CatalogList, PublicLink } from "../../../components/admin-lists";
 import { WineEditor } from "../../../components/wine-editor";
 import { RestaurantQrStudio } from "../../../components/restaurant-qr-studio";
+import { publicOrdinaryMenus } from "../../../lib/menu";
 import { RestaurantPrint } from "../restaurant-print";
 import { RestaurantSpecials } from "../restaurant-specials";
 import type { SpecialAdminIndex } from "../../../lib/special-menus";
@@ -14,7 +15,7 @@ import { RestaurantService } from "../restaurant-service";
 import { publicRestaurantUrl } from "../../../lib/public-restaurant-url";
 import { restaurantQrMatrix, restaurantQrUrl } from "../../../lib/restaurant-qr";
 import type { PublicMenu } from "../../../components/public-wine-list";
-import { getAdminRows, getAppellations, getAssignmentRestaurants, getCatalogAssignments, getReferences, getWineMetadata, getWines } from "../../../lib/data";
+import { getAdminRows, getAppellations, getAssignmentRestaurants, getCatalogAssignments, getOrdinaryMenus, getReferences, getWineMetadata, getWines } from "../../../lib/data";
 import { referenceTitles, type Assignment, type Label, type ReferenceKind, type Restaurant, type Wine, type WineGrape } from "../../../lib/models";
 import { publicClient, records, requireAdmin } from "../../../lib/supabase";
 
@@ -173,7 +174,7 @@ async function RestaurantQr({ row }: { row: Restaurant }) {
     ? await publicClient()?.rpc("swm_public_menu", { restaurant_slug: row.slug }) : null;
   const menu = result?.data as PublicMenu | null | undefined;
   const status = !row.is_published ? "draft" : !menu || result?.error ? "unavailable"
-    : menu.wines?.length || menu.menu?.some(category => category.dishes.length)
+    : menu.wines?.length || publicOrdinaryMenus(menu).length
       || menu.cocktails?.some(category => category.cocktails.length) ? "ready" : "empty";
   return <RestaurantQrStudio key={row.id} slug={row.slug} url={url} status={status}
     matrix={url && status === "ready" ? restaurantQrMatrix(url) : null} primaryColor={row.primary_color} />;
@@ -197,16 +198,18 @@ async function Restaurants({ id, query }: { id?: string; query: Query }) {
   if (!row) notFound();
   const tab = query.tab === "menu" || query.tab === "cocktail" || query.tab === "link" || query.tab === "speciali"
     || query.tab === "qr" || query.tab === "export" || query.tab === "print" || query.tab === "service" || query.tab === "impostazioni" ? query.tab : "carta";
-  if (tab === "menu") return <RestaurantCard row={row} tab={tab}><RestaurantMenu id={id} /></RestaurantCard>;
+  if (tab === "menu") return <RestaurantCard row={row} tab={tab}><RestaurantMenu id={id} slug={row.slug} /></RestaurantCard>;
   if (tab === "cocktail") return <RestaurantCard row={row} tab={tab}><RestaurantMenu id={id} kind="cocktail" /></RestaurantCard>;
   if (tab === "speciali") return <RestaurantCard row={row} tab={tab}><RestaurantSpecials id={id} slug={row.slug}
     selected={typeof query.occasione === "string" ? query.occasione : undefined} /></RestaurantCard>;
   if (tab === "link") return <RestaurantCard row={row} tab={tab}><PublicLink url={publicRestaurantUrl(row.slug)} published={row.is_published} /></RestaurantCard>;
   if (tab === "qr") return <RestaurantCard row={row} tab={tab}><RestaurantQr row={row} /></RestaurantCard>;
-  if (tab === "export") return <RestaurantCard row={row} tab={tab}><RestaurantExport id={id} /></RestaurantCard>;
+  if (tab === "export") return <RestaurantCard row={row} tab={tab}><RestaurantExport id={id} menus={await getOrdinaryMenus(id)} /></RestaurantCard>;
   if (tab === "print") {
-    const specials = await db.rpc("swm_admin_special_menu", { target_restaurant: id, target_occasion: null });
-    return <RestaurantCard row={row} tab={tab}><RestaurantPrint id={id} published={row.is_published}
+    const [specials, menus] = await Promise.all([
+      db.rpc("swm_admin_special_menu", { target_restaurant: id, target_occasion: null }), getOrdinaryMenus(id),
+    ]);
+    return <RestaurantCard row={row} tab={tab}><RestaurantPrint id={id} published={row.is_published} menus={menus}
       occasions={((specials.data ?? []) as SpecialAdminIndex[]).filter(item => item.menus.length)} /></RestaurantCard>;
   }
   if (tab === "service") return <RestaurantCard row={row} tab={tab}><RestaurantService id={id} slug={row.slug} /></RestaurantCard>;

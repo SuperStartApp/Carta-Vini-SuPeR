@@ -1,5 +1,15 @@
 # Stato del progetto
 
+## Smart Multi Menu · Fase 8.4
+
+- Collaudo grafico e funzionale della carta pubblica e della creazione dei menù approvato da SuPeR. Il predefinito assorbe le categorie esistenti conservando gli ID, i piatti, i prezzi, gli allergeni e gli abbinamenti. Gestionale, pubblico, Smart Service, PDF e XLSX gestiscono il menù come selezione indipendente.
+- In demo, Chrome ha verificato l’apertura diretta IT/EN, una sola chiamata pubblica, il ritorno dal vino, la creazione e la disattivazione di un menù, categorie omonime, salvataggi e bozze, selezione multiristorante, paginazione SQL, PDF combinato e in bozza ed esportazione filtrata. Verifiche SQL 10/10 e sei attese per lock osservate su due connessioni PostgreSQL native.
+- Superati lint, typecheck, build e `git diff --check`. Superati i controlli SQL di Smart Glass Pricing, Newsletter Studio e Menù Speciali e il collaudo browser di Smart Glass Pricing con lo schema 8.4.
+- Misura isolata su 332 piatti disponibili in tre menù. La risposta ordinaria è circa 141 kB in JSON e 12 kB gzip. Mediana locale di circa 10 ms su dieci letture PGlite. I valori non includono il trasporto remoto.
+- Revisione SQL finale in ambiente isolato. Confrontati i dati preesistenti e la proiezione pubblica precedente. Un errore introdotto prima di `COMMIT` ha annullato schema, trigger e backfill. Confermata l’integrità delle righe Auth simulate e di una tabella estranea di prova.
+- Sul frontend del commit `6c6acda` e con schema 8.4 isolato verificati carta ordinaria, Menù Speciali, creazione di una categoria con il salvataggio precedente, Smart Service Menù e Abbinamenti, PDF e XLSX.
+- [Demo isolata](supabase/demo/multi-menu/README.md), [verifica SQL](supabase/verify/20261205000000_swm_multi_menu.sql) e [guida al trasferimento](MIGRATION_GUIDE.md#smart-multi-menu--fase-84). SuPeR ha installato la migrazione sul Supabase ufficiale e confermato 10/10 controlli post-installazione e approvazione grafica, funzionale e SQL. La suite browser Smart Glass Pricing è passata per intero sia sul frontend precedente sia sulla 8.4 contro lo schema migrato. Verificate cancellazione del prezzo e gestione della scheda amministrativa obsoleta. Rilascio su main autorizzato.
+
 ## Fasi 7.1–7.3 · Menù Speciali e Print Studio
 
 - Pubblicate con `29bcef9`. Vercel Production riuscito. Le tre carte canoniche rispondono HTTP 200, senza occasioni pubblicabili. Verificati in Chrome mescita, abbinamenti e Drink List dove presenti. Gli accessi anonimi alle RPC amministrative controllate, alle tabelle riservate e alle RPC Smart Service e Smart Pairing sono respinti. Gli endpoint Print ed Export rispondono HTTP 403 applicativo. La prova PDF autenticata in produzione resta a cura di SuPeR.

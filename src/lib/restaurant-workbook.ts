@@ -100,7 +100,10 @@ export function restaurantWorkbook(data: ExportData, options: ExportOptions, dat
   const glasses = orderedWines.filter(w => (w.glass_price ?? 0) > 0
     && include(w.status === "available" && w.glass_enabled === false ? "unavailable" : w.status));
   const sorted = (items: ExportItem[]) => [...items].sort((a,b) =>
-    a.category.position-b.category.position || compare(a.category.name_it,b.category.name_it) || compare(a.category.id,b.category.id));
+    (a.category.menu?.position ?? 0)-(b.category.menu?.position ?? 0)
+    || compare(a.category.menu?.name_it ?? "",b.category.menu?.name_it ?? "")
+    || compare(a.category.menu?.id ?? "",b.category.menu?.id ?? "")
+    || a.category.position-b.category.position || compare(a.category.name_it,b.category.name_it) || compare(a.category.id,b.category.id));
   const menu = sorted(data.menu.filter(item => include(item.status)));
   const drinks = sorted(data.drinks.filter(item => include(item.status)));
   const wineById = new Map(data.wines.map(row => [row.wine_id,row]));
@@ -131,7 +134,7 @@ export function restaurantWorkbook(data: ExportData, options: ExportOptions, dat
         status === "available" && mode !== "bottle" && glass ? row.glass_price : null,label];
     };
     const first = pair(1), second = pair(2);
-    return first[0] === null && second[0] === null ? [] : [[dish.category.name_it,dish.name_it,...first,...second]];
+    return first[0] === null && second[0] === null ? [] : [[dish.category.name_it,dish.name_it,...first,...second,dish.category.menu?.name_it ?? null,dish.category.menu?.id ?? null]];
   }) : [];
   const uniqueWines = new Set([...(has("wines") ? wines : []),...(has("glass") ? glasses : [])].map(w => w.wine_id)).size;
   const summary: Value[][] = [["Ristorante",data.restaurant.name],["Data esportazione",date],
@@ -150,8 +153,9 @@ export function restaurantWorkbook(data: ExportData, options: ExportOptions, dat
     if (!categories.size) addSheet(book,"Carta vini",wineColumns,[],options.inventory);
   }
   if (has("glass")) addSheet(book,"Vini al calice",wineColumns,glasses.map(wineRow));
-  if (has("menu")) addSheet(book,"Menù",itemColumns,itemRows(menu),options.inventory);
+  if (has("menu")) addSheet(book,"Menù",[...itemColumns,...columns(["Menù",25],["ID menù",39])],
+    itemRows(menu).map((row, i) => [...row,menu[i].category.menu?.name_it ?? null,menu[i].category.menu?.id ?? null]),options.inventory);
   if (has("drinks")) addSheet(book,"Drink List",itemColumns,itemRows(drinks),options.inventory);
-  if (has("pairs")) addSheet(book,"Abbinamenti gastronomici",pairColumns,pairs);
+  if (has("pairs")) addSheet(book,"Abbinamenti gastronomici",[...pairColumns,...columns(["Menù",25],["ID menù",39])],pairs);
   return book;
 }

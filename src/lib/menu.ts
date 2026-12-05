@@ -23,7 +23,20 @@ export type PublicPairing = { wine_id: string; mode: ServingMode };
 export type PublicDish = PublicItem & { paired_wine_ids: string[]; pairings?: PublicPairing[] };
 export type PublicMenuCategory = Label & { dishes: PublicDish[] };
 export type PublicCocktailCategory = Label & { cocktails: PublicItem[] };
-export type MenuCategory = Label & { position: number };
+export type OrdinaryMenu = Label & {
+  subtitle_it?: string | null; subtitle_en?: string | null;
+  position: number; active: boolean; is_default: boolean;
+};
+export type PublicOrdinaryMenu = Omit<OrdinaryMenu, "active"> & { categories?: PublicMenuCategory[] };
+export function publicOrdinaryMenus(source: { menus?: PublicOrdinaryMenu[]; menu: PublicMenuCategory[] }) {
+  const legacy = source.menu ?? [];
+  const menus = source.menus ?? (legacy.length ? [{
+    id: "menu", name_it: "Menù", name_en: "Menu", position: 0, is_default: true,
+  }] : []);
+  return menus.map((menu: PublicOrdinaryMenu) => ({ ...menu, categories: menu.categories ?? (menu.is_default ? legacy : []) }));
+}
+
+export type MenuCategory = Label & { position: number; menu_id?: string };
 export type Dish = Omit<PublicItem, "allergens"> & {
   category_id: string; position: number; status: Status;
   allergen_ids: number[]; wine_ids: string[]; serving_modes: ServingMode[];

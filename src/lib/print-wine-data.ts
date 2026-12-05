@@ -1,6 +1,7 @@
 import "server-only";
 import type { PublicMenu, PublicWine } from "../components/public-wine-list";
-import type { PublicDish } from "./menu";
+import { publicOrdinaryMenus, type PublicDish } from "./menu";
+import { getOrdinaryMenus } from "./data";
 import { loadRestaurantExport, type ExportItem, type ExportData } from "./restaurant-export-data";
 import { publicClient, type adminSession } from "./supabase";
 import { printMenu } from "./print-menu-model";
@@ -34,15 +35,20 @@ export async function loadPrintWineList(id: string, session: NonNullable<Awaited
     .select("name,slug,is_published,logo_url,primary_color,cocktail_enabled,show_glass_section").eq("id", id).maybeSingle();
   if (error) throw new Error("Lettura ristorante non riuscita");
   if (!restaurant) return null;
+  const draft = !restaurant.is_published || options.draft === true;
   const read = async (): Promise<PublicMenu> => {
-    if (restaurant.is_published) {
+    if (!draft) {
       const result = await publicClient()?.rpc("swm_public_menu", { restaurant_slug: restaurant.slug });
       if (!result || result.error || !result.data) throw new Error("Carta pubblica non disponibile");
       return result.data as PublicMenu;
     }
     const sections = options.sections.filter(section => section !== "glass" || restaurant.show_glass_section !== false)
       .filter(section => section !== "drinks" || restaurant.cocktail_enabled);
-    const data = await loadRestaurantExport(id, { areas: [...sections,...(options.pairings && sections.includes("menu") ? ["pairs" as const] : [])], status: "available", inventory: false });
+    const [data, menus] = await Promise.all([
+      loadRestaurantExport(id, { areas: [...sections,...(options.pairings && sections.includes("menu") ? ["pairs" as const] : [])],
+        status: "available", inventory: false }),
+      sections.includes("menu") ? getOrdinaryMenus(id) : [],
+    ]);
     if (!data) throw new Error("Bozza non disponibile");
     const available = data.wines.filter(row => row.status === "available");
     const order = new Map(data.categoryOrder.map(row => [row.category_id, row.position]));
@@ -58,13 +64,16 @@ export async function loadPrintWineList(id: string, session: NonNullable<Awaited
       nose_it: wine.nose_it, nose_en: wine.nose_en, palate_it: wine.palate_it, palate_en: wine.palate_en, grapes: [], aging: [],
     }));
     return { restaurant: { name: restaurant.name, slug: restaurant.slug, primary_color: restaurant.primary_color },
-      wines, wine_categories: categories.map(c => ({ ...c,name_en: c.name_en ?? null })), menu: draftCategories(data.menu,data.pairs),
+      wines, wine_categories: categories.map(c => ({ ...c,name_en: c.name_en ?? null })), menu: [],
+      menus: menus.map(menu => ({ ...menu,
+        categories: draftCategories(data.menu.filter(item => item.category.menu?.id === menu.id), data.pairs),
+      })),
       cocktails: draftCategories(data.drinks,[]).map(category => ({ ...category,cocktails: category.dishes })) };
   };
   const [source,logo] = await Promise.all([read(),printLogo(restaurant.logo_url)]);
-  const model = printMenu(source,options,{ draft: !restaurant.is_published, drinks: restaurant.cocktail_enabled,
+  const model = printMenu(source,options,{ draft, drinks: restaurant.cocktail_enabled,
     glass: restaurant.show_glass_section !== false },qrColorAllowed(restaurant.primary_color) ? restaurant.primary_color : "#692b41");
-  const url = options.qr && restaurant.is_published && (source.wines.length || source.menu?.some(category => category.dishes.length)
+  const url = options.qr && !draft && (source.wines.length || publicOrdinaryMenus(source).length
     || source.cocktails?.some(category => category.cocktails.length)) ? restaurantQrUrl(restaurant.slug) : null;
   return { slug: restaurant.slug, model: { ...model, logo, qr: url ? { url,...restaurantQrMatrix(url) } : undefined },
     logoSkipped: Boolean(restaurant.logo_url && !logo) };

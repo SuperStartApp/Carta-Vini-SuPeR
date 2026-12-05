@@ -6,10 +6,11 @@ import { setTimeout } from "node:timers/promises";
 import { accounts, id, migration, originalWine, restaurants, seed, slugs } from "./database.mjs";
 
 const psql = process.env.SWM_DEMO_PSQL || "C:/Program Files/PostgreSQL/18/bin/psql.exe";
-const args = ["-X", "-w", "-h", "127.0.0.1", "-p", "55483", "-U", "postgres", "-d", "postgres", "-qAt",
+const multiMenu = process.env.SWM_DEMO_MULTI_MENU === "1";
+const args = ["-X", "-w", "-h", "127.0.0.1", "-p", multiMenu ? "55485" : "55483", "-U", "postgres", "-d", "postgres", "-qAt",
   "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose"];
 const query = sql => execFileSync(psql, args, { input: sql, encoding: "utf8", timeout: 15000 }).trim();
-const cluster = resolve("supabase/.temp/smart-glass-pg");
+const cluster = resolve(multiMenu ? "supabase/.temp/multi-menu-pg" : "supabase/.temp/smart-glass-pg");
 assert.equal(resolve(query("show data_directory;")).toLowerCase(), cluster.toLowerCase(), "Cluster demo dedicato richiesto");
 assert.equal(query("select to_regclass('public.swm_restaurants') is null;"), "t", "Avviare con un cluster demo vuoto");
 
@@ -36,6 +37,8 @@ query(`insert into public.swm_restaurants(id,name,slug,is_published) values
     values ('${restaurant}','${originalWine}',25,'available');
   insert into public.swm_menu_categories(id,restaurant_id,name_it) values ('${id(301)}','${restaurant}','Primi');
   ${seed}`);
+
+if (multiMenu) await query(await readFile("supabase/migrations/20261205000000_swm_multi_menu.sql", "utf8"));
 
 const [admin, staff] = accounts;
 const auth = user => `set local role authenticated;
@@ -117,4 +120,23 @@ const staleStaff = await race(admin, adminPrice(9, 8), staff, price(10, 8));
 assert.equal(staleStaff.code, 0, staleStaff.error);
 assert.equal(staleStaff.output, "f");
 assert.equal(query(`select glass_price from public.swm_restaurant_wines where restaurant_id='${restaurant}' and wine_id='${originalWine}';`), "9.00");
-console.log("Concorrenza PostgreSQL OK · 4 operazioni in attesa di lock osservate, entrambe le direzioni e prezzo finale verificati");
+if (multiMenu) {
+  const menu = query(`select id from public.swm_menus where restaurant_id='${restaurant}' and is_default;`);
+  const dish = id(311);
+  const toggle = `select public.swm_service_set_availability('${restaurant}','dishes','${dish}','available','suspended');`;
+  const save = `select public.swm_save_dish('${JSON.stringify({
+    restaurant_id: restaurant, id: dish, category_id: id(301), menu_id: menu, name_it: "Piatto demo 8.4",
+    price: 18, status: "suspended", expected_status: "available", expected_pairings: [originalWine],
+    expected_modes: ["glass"], serving_modes: ["glass"],
+  })}'::jsonb, '{}', array['${originalWine}']::uuid[]);`;
+  const staleDish = await race(staff, toggle, admin, save);
+  assert.notEqual(staleDish.code, 0);
+  assert.match(staleDish.error, /40001/);
+  assert.equal(query(`select price from public.swm_dishes where id='${dish}';`), "16.00");
+  query(`update public.swm_dishes set status='available' where id='${dish}';`);
+  const staleToggle = await race(admin, save, staff, toggle);
+  assert.equal(staleToggle.code, 0, staleToggle.error);
+  assert.equal(staleToggle.output, "f");
+  assert.equal(query(`select price from public.swm_dishes where id='${dish}';`), "18.00");
+}
+console.log(`Concorrenza PostgreSQL OK · ${multiMenu ? 6 : 4} operazioni in attesa di lock osservate, entrambe le direzioni e prezzi finali verificati`);

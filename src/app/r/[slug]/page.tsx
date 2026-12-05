@@ -16,6 +16,6 @@ export default async function RestaurantWineList({ params, searchParams }: {
   if (error) return <main className="public-wrap public-empty"><h1>Carta vini temporaneamente non disponibile</h1></main>;
   if (!data) notFound();
   return <PublicWineList menu={data as PublicMenu} canonical={publicRestaurantUrl(slug)}
-    initialView={sezione === "wine" || sezione === "menu" || sezione === "cocktail" ? sezione : undefined}
+    initialView={typeof sezione === "string" && sezione.length <= 36 ? sezione.toLowerCase() : undefined}
     initialLanguage={lingua === "en" ? "en" : "it"} />;
 }

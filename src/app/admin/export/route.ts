@@ -12,14 +12,16 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const restaurant = form?.get("restaurant");
   const status = form?.get("status");
+  const menuId = form?.get("ordinary_menu");
   const areas = [...new Set(form?.getAll("area") ?? [])];
   if (typeof restaurant !== "string" || !serviceUuid.test(restaurant)
     || (status !== "all" && status !== "available" && status !== "unavailable")
+    || (menuId && (typeof menuId !== "string" || !serviceUuid.test(menuId)))
     || !areas.length || !areas.every(area => typeof area === "string" && Object.hasOwn(exportAreas, area))) {
     return new Response("Seleziona almeno un contenuto e un filtro valido.", { status: 400, headers: privateHeaders });
   }
   try {
-    const options: ExportOptions = { areas: areas as ExportArea[], status, inventory: form?.get("inventory") === "on" };
+    const options: ExportOptions = { areas: areas as ExportArea[], status, inventory: form?.get("inventory") === "on", menuId: typeof menuId === "string" && menuId ? menuId : undefined };
     const data = await loadRestaurantExport(restaurant, options);
     if (!data) return new Response("Ristorante non trovato.", { status: 404, headers: privateHeaders });
     const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date());

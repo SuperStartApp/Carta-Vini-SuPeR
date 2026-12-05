@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Circle, Cylinder, Droplets, Grape, Leaf, Search, Sparkles, Wine, WineOff } from "lucide-react";
 import type { Label } from "../lib/models";
-import type { PublicCocktailCategory, PublicMenuCategory } from "../lib/menu";
+import { publicOrdinaryMenus, type PublicCocktailCategory, type PublicMenuCategory, type PublicOrdinaryMenu } from "../lib/menu";
 import { searchable } from "../lib/search";
 import { regionRank } from "../lib/wine-geography";
 import type { ServingMode } from "../lib/pairing-mode";
@@ -30,6 +30,7 @@ export type PublicMenu = {
   wine_categories: Label[];
   wines: PublicWine[];
   menu: PublicMenuCategory[];
+  menus?: PublicOrdinaryMenu[];
   cocktails?: PublicCocktailCategory[];
   has_special_menus?: boolean;
 };
@@ -190,26 +191,29 @@ function matchesFilters(wine: PublicWine, filters: WineFilters, ignore?: SelectF
 }
 
 export function PublicWineList({ menu, initialSpecial, initialView, initialLanguage = "it", canonical }: {
-  menu: PublicMenu; initialSpecial?: SpecialPublic; initialView?: "wine" | "menu" | "cocktail";
+  menu: PublicMenu; initialSpecial?: SpecialPublic; initialView?: string;
   initialLanguage?: Language; canonical?: string | null;
 }) {
-  const dishes = menu.menu ?? [];
+  const ordinaryMenus = publicOrdinaryMenus(menu);
   const cocktails = menu.cocktails ?? [];
-  const hasMenu = dishes.length > 0;
   const hasCocktails = cocktails.length > 0;
-  const available = { wine: menu.wines.length > 0, menu: hasMenu, cocktail: hasCocktails };
-  const [view, setView] = useState<"wine" | "menu" | "cocktail" | "special">(
-    initialSpecial ? "special" : initialView && available[initialView] ? initialView
-      : available.wine ? "wine" : hasMenu ? "menu" : hasCocktails ? "cocktail" : "wine",
+  const hasWine = menu.wines.length > 0;
+  const requestedMenu = ordinaryMenus.find(item => initialView === item.id || (initialView === "menu" && item.is_default))
+    ?? (initialView === "menu" ? ordinaryMenus[0] : undefined);
+  const [view, setView] = useState(
+    initialSpecial ? "special" : requestedMenu?.id ?? (initialView === "cocktail" && hasCocktails ? "cocktail"
+      : initialView === "wine" && hasWine ? "wine"
+        : hasWine ? "wine" : ordinaryMenus[0]?.id ?? (hasCocktails ? "cocktail" : "wine")),
   );
   const [special, setSpecial] = useState(initialSpecial);
   const [specialStatus, setSpecialStatus] = useState<"ready" | "loading" | "empty" | "error">("ready");
-  const [pairing, setPairing] = useState<{ wineId: string; dishId: string; mode: ServingMode }>();
+  const [pairing, setPairing] = useState<{ wineId: string; dishId: string; mode: ServingMode; menuId: string }>();
   const [destination, setDestination] = useState<{ id: string }>();
   const [lang, setLang] = useState<Language>(initialLanguage);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [filters, setFilters] = useState(emptyFilters);
+  const sectionTabs = useRef<HTMLElement>(null);
   const tabsRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -218,7 +222,20 @@ export function PublicWineList({ menu, initialSpecial, initialView, initialLangu
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "start" });
   }, [destination]);
+  useEffect(() => {
+    const nav = sectionTabs.current;
+    const active = nav?.querySelector('[aria-current="page"],[aria-pressed="true"]');
+    if (!nav || !active) return;
+    const bounds = nav.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    if (tab.left < bounds.left) nav.scrollLeft += tab.left - bounds.left;
+    else if (tab.right > bounds.right) nav.scrollLeft += tab.right - bounds.right;
+  }, [view, lang]);
   const t = copy[lang];
+  const currentMenu = ordinaryMenus.find(item => item.id === view);
+  const shownMenu = currentMenu ?? ordinaryMenus.find(item => item.id === pairing?.menuId);
+  const menuName = (item: PublicOrdinaryMenu) => (lang === "en" && item.name_en?.trim()) || item.name_it;
+  const subtitle = currentMenu && ((lang === "en" && currentMenu.subtitle_en?.trim()) || currentMenu.subtitle_it);
   async function loadSpecial(occasion?: string) {
     setView("special");
     setSpecialStatus("loading");
@@ -300,7 +317,7 @@ export function PublicWineList({ menu, initialSpecial, initialView, initialLangu
         {wines.map(wine => <WineRow key={wine.id} wine={wine} lang={lang} money={money} glassOnly={glassOnly}
           mode={pairing?.wineId === wine.id ? pairing.mode : undefined}
           onBack={pairing?.wineId === wine.id ? () => {
-            setView("menu"); setDestination({ id: `dish-${pairing.dishId}` }); setPairing(undefined);
+            setView(pairing.menuId); setDestination({ id: `dish-${pairing.dishId}` }); setPairing(undefined);
           } : undefined} />)}
       </section>)}
     </section>);
@@ -329,18 +346,26 @@ export function PublicWineList({ menu, initialSpecial, initialView, initialLangu
       <header className="public-header">
         <div className="public-logo">{logo ? <ExternalImage key={logo} url={logo} alt="" className="max-h-20 max-w-44 object-contain" fallback={brandIcon} /> : brandIcon}</div>
         <p>{menu.restaurant.name}</p>
-        <h1>{view === "special" ? specialLabels[lang] : view === "cocktail" ? "Drink List" : view === "menu" ? t.menu : t.list}</h1>
+        <h1>{view === "special" ? specialLabels[lang] : view === "cocktail" ? "Drink List" : currentMenu ? menuName(currentMenu) : t.list}</h1>
+        {subtitle && <p className="public-menu-subtitle">{subtitle}</p>}
         <div className="boutique-ornament" aria-hidden="true"><Grape size={15} /></div>
       </header>
-      {(hasMenu || hasCocktails || menu.has_special_menus) && <nav className="tabs public-section-tabs" aria-label={t.navigation}>
-        {(["wine", "menu", "cocktail"] as const).map(section => {
-          const title = section === "wine" ? t.list : section === "menu" ? t.menu : t.drink;
-          if (initialSpecial) return initialSpecial.sections?.[section] &&
-            <Link key={section} href={`/r/${menu.restaurant.slug}?sezione=${section}&lingua=${lang}`} prefetch={false}>{title}</Link>;
-          if (!available[section]) return null;
-          return <button key={section} type="button" aria-pressed={view === section}
-            onClick={() => { if (section === "menu") setPairing(undefined); setView(section); }}>{title}</button>;
-        })}
+      {(ordinaryMenus.length > 0 || hasCocktails || menu.has_special_menus) && <nav ref={sectionTabs} className="tabs public-section-tabs" aria-label={t.navigation}>
+        {initialSpecial ? (["wine", "menu", "cocktail"] as const).map(section => initialSpecial.sections?.[section] &&
+          <Link key={section} href={`/r/${menu.restaurant.slug}?sezione=${section}&lingua=${lang}`} prefetch={false}>
+            {section === "wine" ? t.list : section === "menu" ? t.menu : t.drink}
+          </Link>) : <>
+          {hasWine && <button type="button" aria-pressed={view === "wine"} onClick={() => setView("wine")}>{t.list}</button>}
+          {ordinaryMenus.map(item => <a key={item.id} aria-current={view === item.id ? "page" : undefined}
+            href={`${canonical ?? `/r/${menu.restaurant.slug}`}?sezione=${item.id}&lingua=${lang}`}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+              event.preventDefault();
+              setPairing(undefined);
+              setView(item.id);
+            }}>{menuName(item)}</a>)}
+          {hasCocktails && <button type="button" aria-pressed={view === "cocktail"} onClick={() => setView("cocktail")}>{t.drink}</button>}
+        </>}
         {menu.has_special_menus && <button type="button" aria-pressed={view === "special"} disabled={specialStatus === "loading"}
           onClick={() => { if (view !== "special" || specialStatus !== "ready") void loadSpecial(); }}>{specialLabels[lang]}</button>}
       </nav>}
@@ -355,7 +380,7 @@ export function PublicWineList({ menu, initialSpecial, initialView, initialLangu
       </>}
       {hasCocktails && <div hidden={view !== "cocktail"}><PublicDishes kind="cocktail" lang={lang} money={money}
         categories={cocktails.map(category => ({ ...category, dishes: category.cocktails }))} /></div>}
-      {hasMenu && <div hidden={view !== "menu"}><PublicDishes categories={dishes} wines={menu.wines} lang={lang} money={money}
+      {shownMenu && <div key={shownMenu.id} hidden={!currentMenu}><PublicDishes categories={shownMenu.categories} wines={menu.wines} lang={lang} money={money}
         onWine={(wine, dishId, mode) => {
           if (!searched.some(result => result.id === wine.id)) setSearch("");
           setFilters(current => {
@@ -367,7 +392,7 @@ export function PublicWineList({ menu, initialSpecial, initialView, initialLangu
             return compatible;
           });
           setCategory(mode === "glass" && hasGlass ? "glass" : wine.category_id);
-          setPairing({ wineId: wine.id, dishId, mode }); setView("wine"); setDestination({ id: `wine-${wine.id}` });
+          setPairing({ wineId: wine.id, dishId, mode, menuId: shownMenu.id }); setView("wine"); setDestination({ id: `wine-${wine.id}` });
         }} /></div>}
       <div hidden={view !== "wine"}>
       {menu.wines.length > 0 && <>

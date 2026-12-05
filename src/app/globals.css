@@ -84,7 +84,8 @@ body {
   .public-logo { @apply grid min-h-9 min-w-9 place-items-center; color: var(--accent-ink); }
   .public-logo img { @apply max-h-14 sm:max-h-18; }
   .public-header p { @apply text-xs font-semibold tracking-[0.16em] uppercase sm:text-sm; color: var(--boutique-muted); }
-  .public-header h1 { @apply font-serif text-5xl leading-none tracking-tight sm:text-6xl; }
+  .public-header h1 { @apply max-w-full wrap-break-word font-serif text-5xl leading-none tracking-tight sm:text-6xl; }
+  .public-header .public-menu-subtitle { @apply max-w-lg wrap-break-word font-normal normal-case tracking-normal; }
   .boutique-ornament { @apply flex items-center gap-2; color: var(--accent-ink); }
   .boutique-ornament::before, .boutique-ornament::after { @apply h-px w-7 content-['']; background: var(--boutique-line); }
   .public-tools { @apply grid grid-cols-[minmax(0,1fr)_auto] gap-2 pt-2; }
@@ -190,7 +191,7 @@ body {
   .boutique-instagram + .boutique-footer { @apply mt-2; }
   .public-section-tabs { @apply mb-2; justify-content: safe center; }
   .public-section-tabs :is(button, a) { @apply bg-white; border-color: var(--boutique-line); color: var(--boutique-muted); }
-  .public-section-tabs button[aria-pressed="true"] { background: var(--restaurant-accent); border-color: var(--accent-ink); color: var(--accent-tab-text); }
+  .public-section-tabs :is(button[aria-pressed="true"],a[aria-current="page"]) { background: var(--restaurant-accent); border-color: var(--accent-ink); color: var(--accent-tab-text); }
   .dish-tools { @apply gap-1.5 sm:gap-2; }
   .dish-tools > button { @apply px-2 sm:px-3; }
   .dish-warning { @apply mt-3 rounded-lg px-3 py-2 text-sm leading-snug text-neutral-700; background: var(--boutique-wash); }

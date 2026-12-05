@@ -61,7 +61,7 @@ function tables(kind: ListKind) {
   return listTables[kind];
 }
 
-export async function saveDish(restaurantId: string, dishId: string | null, form: FormData, kind: ListKind = "menu") {
+export async function saveDish(restaurantId: string, dishId: string | null, form: FormData, kind: ListKind = "menu", menuId?: string) {
   const { db } = await requireAdmin();
   try {
     tables(kind);
@@ -83,7 +83,7 @@ export async function saveDish(restaurantId: string, dishId: string | null, form
       ...(dishId && form.has("expected_status") ? { expected_status: field(form, "expected_status") } : {}),
       ...(dishId && kind === "menu" && form.has("expected_pairings")
         ? { expected_pairings: JSON.parse(field(form, "expected_pairings")) } : {}),
-      ...(kind === "menu" ? { serving_modes: modes } : {}),
+      ...(kind === "menu" ? { serving_modes: modes, menu_id: menuId } : {}),
       ...(dishId && kind === "menu" && form.has("expected_modes") ? { expected_modes: JSON.parse(field(form, "expected_modes")) } : {}),
     };
     const result = kind === "cocktail"
@@ -132,18 +132,36 @@ export async function changeDish(restaurantId: string, dishId: string, form: For
   } catch (error) { return failure(error); }
 }
 
-export async function saveMenuCategory(restaurantId: string, categoryId: string | null, form: FormData, kind: ListKind = "menu") {
+export async function saveOrdinaryMenu(restaurantId: string, menuId: string | null, form: FormData) {
+  const { db } = await requireAdmin();
+  try {
+    const row = {
+      name_it: name(form), name_en: field(form, "name_en") || null,
+      subtitle_it: field(form, "subtitle_it") || null, subtitle_en: field(form, "subtitle_en") || null,
+      position: position(form), active: form.has("active"),
+    };
+    const table = db.from("swm_menus");
+    const result = await (menuId ? table.update(row).eq("restaurant_id", restaurantId).eq("id", menuId)
+      : table.insert({ ...row, restaurant_id: restaurantId })).select("id").single();
+    check(result.error);
+    refresh(restaurantId);
+    return { success: "Menù salvato.", id: String(result.data?.id) };
+  } catch (error) { return failure(error); }
+}
+
+export async function saveMenuCategory(restaurantId: string, categoryId: string | null, form: FormData, kind: ListKind = "menu", menuId?: string) {
   const { db } = await requireAdmin();
   try {
     const table = db.from(tables(kind).categories);
     const remove = form.get("operation") === "delete";
     if (remove) {
-      check((await table.delete().eq("restaurant_id", restaurantId).eq("id", categoryId).select("id").single()).error, true);
+      const query = table.delete().eq("restaurant_id", restaurantId).eq("id", categoryId);
+      check((await (menuId ? query.eq("menu_id", menuId) : query).select("id").single()).error, true);
     } else {
       const row = { name_it: name(form), name_en: field(form, "name_en") || null, position: position(form) };
       const query = categoryId ? table.update(row).eq("restaurant_id", restaurantId).eq("id", categoryId)
-        : table.insert({ ...row, restaurant_id: restaurantId });
-      check((await query.select("id").single()).error);
+        : table.insert({ ...row, restaurant_id: restaurantId, ...(menuId ? { menu_id: menuId } : {}) });
+      check((await (categoryId && menuId ? query.eq("menu_id", menuId) : query).select("id").single()).error);
     }
     refresh(restaurantId);
     return { success: remove ? "Categoria eliminata." : "Categoria salvata." };

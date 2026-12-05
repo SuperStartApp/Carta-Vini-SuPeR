@@ -7,7 +7,7 @@ import type { ServingMode } from "./pairing-mode";
 
 export const exportAreas = { wines: "Carta vini", glass: "Vini al calice", menu: "Menù", drinks: "Drink List", pairs: "Abbinamenti gastronomici" } as const;
 export type ExportArea = keyof typeof exportAreas;
-export type ExportOptions = { areas: ExportArea[]; status: "all" | "available" | "unavailable"; inventory: boolean };
+export type ExportOptions = { areas: ExportArea[]; status: "all" | "available" | "unavailable"; inventory: boolean; menuId?: string };
 type Named = { id: string; name_it: string; name_en?: string | null };
 export type ExportWine = Assignment & { wine: {
   id: string; name: string; vintage: number | null; volume_ml: number | null; alcohol_pct: number | null;
@@ -19,7 +19,7 @@ export type ExportWine = Assignment & { wine: {
   aging: { method: Named }[]; characteristics: { characteristic: Named }[];
 } };
 export type ExportItem = { id: string; name_it: string; name_en?: string; description_it: string | null; description_en?: string; price: number; status: Status;
-  category: Named & { position: number }; allergens: { allergen: Allergen }[] };
+  category: Named & { position: number; menu?: Named & { position: number } }; allergens: { allergen: Allergen }[] };
 export type ExportData = { restaurant: Pick<Restaurant,"name" | "slug">; wines: ExportWine[]; menu: ExportItem[];
   drinks: ExportItem[]; categoryOrder: { category_id: string; position: number }[];
   pairs: { dish_id: string; wine_id: string; slot: number; serving_mode: ServingMode }[] };
@@ -31,9 +31,15 @@ export async function loadRestaurantExport(id: string, options: ExportOptions): 
   if (!restaurant.data) return null;
   const items = (kind: ListKind) => {
     const tables = listTables[kind];
-    return getAdminRows<ExportItem>((a,b) => db.from(tables.items)
-      .select(`id,name_it,name_en,description_it,description_en,price,status,category:${tables.categories}(id,name_it,name_en,position),allergens:${tables.allergens}(allergen:swm_allergens(id,name_it,name_en,description_it,description_en))`)
-      .eq("restaurant_id", id).order("position").order("name_it").order("id").range(a,b));
+    const category = kind === "menu"
+      ? "swm_menu_categories!inner(id,name_it,name_en,position,menu_id,menu:swm_menus(id,name_it,name_en,position))"
+      : "swm_cocktail_categories(id,name_it,name_en,position)";
+    return getAdminRows<ExportItem>((a,b) => {
+      const query = db.from(tables.items)
+        .select(`id,name_it,name_en,description_it,description_en,price,status,category:${category},allergens:${tables.allergens}(allergen:swm_allergens(id,name_it,name_en,description_it,description_en))`)
+        .eq("restaurant_id", id).order("position").order("name_it").order("id").range(a,b);
+      return kind === "menu" && options.menuId ? query.eq("category.menu_id", options.menuId) : query;
+    });
   };
   const has = (area: ExportArea) => options.areas.includes(area);
   const [wines, menu, drinks, categoryOrder, pairs] = await Promise.all([
@@ -51,5 +57,6 @@ export async function loadRestaurantExport(id: string, options: ExportOptions): 
     has("pairs") ? getAdminRows<ExportData["pairs"][number]>((a,b) => db.from("swm_dish_pairings").select("dish_id,wine_id,slot,serving_mode")
       .eq("restaurant_id",id).order("dish_id").order("slot").range(a,b)) : [],
   ]);
-  return { restaurant: restaurant.data, wines, menu, drinks, categoryOrder, pairs };
+  const dishIds = new Set(menu.map(dish => dish.id));
+  return { restaurant: restaurant.data, wines, menu, drinks, categoryOrder, pairs: pairs.filter(pair => dishIds.has(pair.dish_id)) };
 }

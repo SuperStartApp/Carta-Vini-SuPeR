@@ -2,13 +2,19 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { printLabels, printSections, type PrintSection } from "../../lib/print-wine-options";
+import type { OrdinaryMenu } from "../../lib/menu";
 import { specialStatus, type SpecialAdminIndex } from "../../lib/special-menus";
 
-export function RestaurantPrint({ id, published, occasions = [] }: { id: string; published: boolean; occasions?: SpecialAdminIndex[] }) {
+export function RestaurantPrint({ id, published, menus, occasions = [] }: { id: string; published: boolean; menus: OrdinaryMenu[]; occasions?: SpecialAdminIndex[] }) {
   const [pending,setPending] = useState(false);
   const [sections,setSections] = useState<PrintSection[]>(["wines"]);
   const inFlight = useRef(false);
   const [notice,setNotice] = useState<{ error?: string; success?: string }>({});
+  const [ordinaryDraft, setOrdinaryDraft] = useState(!published);
+  const [selectedMenus, setSelectedMenus] = useState(() => menus.filter(menu => ordinaryDraft || menu.active).map(menu => menu.id));
+  const printableMenus = menus.filter(menu => ordinaryDraft || menu.active);
+  const includedMenus = printableMenus.filter(menu => selectedMenus.includes(menu.id));
+  const multipleOrdinaryMenus = sections.includes("menu") && includedMenus.length > 1;
   const [special, setSpecial] = useState(false);
   const [occasionId, setOccasion] = useState("");
   const [menuId, setMenu] = useState("all");
@@ -20,6 +26,10 @@ export function RestaurantPrint({ id, published, occasions = [] }: { id: string;
     if (inFlight.current) return;
     const form = new FormData(event.currentTarget);
     if (!special && !form.has("section")) { setNotice({ error: "Seleziona almeno una sezione." }); return; }
+    if (!special && form.has("select_menus") && !form.has("ordinary_menu")) {
+      setNotice({ error: "Seleziona almeno un menù ordinario." });
+      return;
+    }
     inFlight.current = true;
     setPending(true);
     setNotice({});
@@ -78,18 +88,38 @@ export function RestaurantPrint({ id, published, occasions = [] }: { id: string;
             }} /> {printLabels.it[section]}
           </label>)}
         </fieldset>
+        {published && sections.includes("menu") && <label className="check-field">
+          <input type="checkbox" name="draft" checked={ordinaryDraft}
+            onChange={event => setOrdinaryDraft(event.target.checked)} /> Stampa come bozza
+        </label>}
+        {sections.includes("menu") && menus.length > 1 && <fieldset className="grid gap-2">
+          <legend className="mb-2 font-semibold">Menù ordinari da stampare</legend>
+          <input type="hidden" name="select_menus" value="1" />
+          {printableMenus.map(menu => <label key={menu.id} className="check-field">
+            <input type="checkbox" name="ordinary_menu" value={menu.id} checked={selectedMenus.includes(menu.id)} onChange={event => {
+              const checked = event.target.checked;
+              setSelectedMenus(current => checked ? [...current, menu.id] : current.filter(id => id !== menu.id));
+            }} /> {menu.name_it}{!menu.active && " · Inattivo"}
+          </label>)}
+          {!printableMenus.length && <p className="note">Per includere un menù inattivo, seleziona la stampa in bozza.</p>}
+        </fieldset>}
         <label>Lingua<select name="language"><option value="it">Italiano</option><option value="en">Inglese</option></select></label>
         <fieldset className="grid gap-2">
           <legend className="mb-2 font-semibold">Opzioni di stampa</legend>
           <label className="check-field"><input type="checkbox" name="descriptions" /> Descrizioni</label>
           <label className="check-field"><input type="checkbox" name="pairings" defaultChecked /> Abbinamenti gastronomici</label>
-          <label className="check-field"><input type="checkbox" name="separate_pages" disabled={sections.length < 2} /> Inizia ogni sezione su una nuova pagina</label>
-          {published && <label className="check-field"><input type="checkbox" name="qr" /> QR Code ufficiale</label>}
+          <label className="check-field"><input type="checkbox" name="separate_pages" disabled={sections.length < 2 && !multipleOrdinaryMenus} /> Inizia ogni sezione su una nuova pagina</label>
+          {published && !(sections.includes("menu") && ordinaryDraft) && <label className="check-field"><input type="checkbox" name="qr" /> QR Code ufficiale</label>}
         </fieldset>
         <details className="details"><summary className="cursor-pointer font-semibold">Titoli personalizzati</summary>
-          <div className="fields mt-3">{printSections.map(section => <label key={section}>{printLabels.it[section]}
-            <input name={`title_${section}`} maxLength={70} />
-          </label>)}</div>
+          <div className="fields mt-3">
+            {printSections.filter(section => section !== "menu" || !multipleOrdinaryMenus).map(section => <label key={section}>{printLabels.it[section]}
+              <input name={`title_${section}`} maxLength={70} />
+            </label>)}
+            {multipleOrdinaryMenus && includedMenus.map(menu => <label key={menu.id}>{menu.name_it}
+              <input name={`title_menu_${menu.id}`} maxLength={70} />
+            </label>)}
+          </div>
         </details>
         </>}
         <button className="primary justify-self-start">{pending ? "Generazione in corso…" : "Scarica PDF"}</button>

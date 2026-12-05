@@ -1,4 +1,5 @@
 import { records, requireAdmin } from "./supabase";
+import type { OrdinaryMenu } from "./menu";
 import type { Appellation, Country, Grape, Label, References, Region, Restaurant, RestaurantAssignment, Wine, WineMetadata, Winery } from "./models";
 
 type PageQuery = PromiseLike<{ data: unknown; error: { message: string } | null }>;
@@ -10,6 +11,13 @@ export async function getAdminRows<T>(load: (start: number, end: number) => Page
     rows.push(...page);
     if (page.length < 500) return rows;
   }
+}
+
+export async function getOrdinaryMenus(restaurantId: string) {
+  const { db } = await requireAdmin();
+  return getAdminRows<OrdinaryMenu>((a, b) => db.from("swm_menus")
+    .select("id,name_it,name_en,subtitle_it,subtitle_en,position,active,is_default")
+    .eq("restaurant_id", restaurantId).order("position").order("name_it").order("id").range(a, b));
 }
 
 export async function getReferences(): Promise<References> {

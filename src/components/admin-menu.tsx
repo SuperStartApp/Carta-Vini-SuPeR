@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Check, Copy, Plus, Trash2, X } from "lucide-react";
-import { saveDish, changeDish, saveMenuCategory, initCocktailCategories } from "../app/admin/menu-actions";
-import type { Allergen, Dish, ListKind, MenuCategory, PairingOption } from "../lib/menu";
+import { saveDish, changeDish, saveMenuCategory, saveOrdinaryMenu, initCocktailCategories } from "../app/admin/menu-actions";
+import type { Allergen, Dish, ListKind, MenuCategory, OrdinaryMenu, PairingOption } from "../lib/menu";
 import { statuses } from "../lib/models";
 import { searchable } from "../lib/search";
 import { ActionForm } from "./action-form";
@@ -63,8 +63,8 @@ function PairingPicker({ options, selected, onChange, modes, onMode }: {
   </>;
 }
 
-function DishEditor({ restaurantId, kind, dish, categories, allergens, options, initialCategory, notice, onSaved, onNew, onCancel, onDirtyChange, onPendingChange }: {
-  restaurantId: string; kind: ListKind; dish?: Dish; categories: MenuCategory[]; allergens: Allergen[];
+function DishEditor({ restaurantId, kind, menuId, dish, categories, allergens, options, initialCategory, notice, onSaved, onNew, onCancel, onDirtyChange, onPendingChange }: {
+  restaurantId: string; kind: ListKind; menuId?: string; dish?: Dish; categories: MenuCategory[]; allergens: Allergen[];
   options: PairingOption[]; initialCategory: string; notice: string;
   onSaved: (id: string, notice: string) => void; onNew: () => void; onCancel: () => void;
   onDirtyChange: (dirty: boolean) => void; onPendingChange: (pending: boolean) => void;
@@ -78,7 +78,7 @@ function DishEditor({ restaurantId, kind, dish, categories, allergens, options, 
     <h2 className="mb-3">{dish?.name_it ?? (drink ? "Nuova bevanda" : "Nuovo piatto")}</h2>
     {notice && <p className="note mb-3" role="status">{notice}</p>}
     <ActionForm onDirtyChange={onDirtyChange} onPendingChange={onPendingChange} run={async form => {
-      const result = await saveDish(restaurantId, dish?.id ?? null, form, kind);
+      const result = await saveDish(restaurantId, dish?.id ?? null, form, kind, menuId);
       if ("error" in result) return result;
       onSaved(result.id, result.success);
       return result;
@@ -139,12 +139,13 @@ function DishEditor({ restaurantId, kind, dish, categories, allergens, options, 
   </section>;
 }
 
-function CategoryForm({ restaurantId, kind, category, used, initialPosition }: {
-  restaurantId: string; kind: ListKind; category?: MenuCategory; used?: boolean; initialPosition: number;
+function CategoryForm({ restaurantId, kind, menuId, category, used, initialPosition, onDirtyChange, onPendingChange }: {
+  restaurantId: string; kind: ListKind; menuId?: string; category?: MenuCategory; used?: boolean; initialPosition: number;
+  onDirtyChange: (dirty: boolean) => void; onPendingChange: (pending: boolean) => void;
 }) {
-  return <ActionForm run={form => {
+  return <ActionForm onDirtyChange={onDirtyChange} onPendingChange={onPendingChange} run={form => {
     if (form.get("operation") === "delete" && !window.confirm("Eliminare questa categoria?")) return Promise.resolve();
-    return saveMenuCategory(restaurantId, category?.id ?? null, form, kind);
+    return saveMenuCategory(restaurantId, category?.id ?? null, form, kind, menuId);
   }}>
     <div className="fields three">
       <label>Nome italiano<input name="name_it" required defaultValue={category?.name_it} /></label>
@@ -159,14 +160,24 @@ function CategoryForm({ restaurantId, kind, category, used, initialPosition }: {
   </ActionForm>;
 }
 
-export function MenuBoard({ restaurantId, kind, dishes, categories, allergens, options }: {
-  restaurantId: string; kind: ListKind; dishes: Dish[]; categories: MenuCategory[]; allergens: Allergen[]; options: PairingOption[];
+export function MenuBoard({ restaurantId, kind, dishes: allDishes, categories: allCategories, menus, publicUrl, allergens, options }: {
+  restaurantId: string; kind: ListKind; dishes: Dish[]; categories: MenuCategory[]; menus: OrdinaryMenu[]; publicUrl?: string | null;
+  allergens: Allergen[]; options: PairingOption[];
 }) {
   const [editor, setEditor] = useState<string>();
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const list = useAdminList();
+  const [selectedMenu, setSelectedMenu] = useState("");
+  const menu = menus.find(item => item.id === selectedMenu) ?? menus.find(item => item.is_default) ?? menus[0];
+  const categories = menu ? allCategories.filter(category => category.menu_id === menu.id) : allCategories;
+  const categoryIds = new Set(categories.map(category => category.id));
+  const dishes = allDishes.filter(dish => categoryIds.has(dish.category_id));
+  const track = (id: string) => ({
+    onDirtyChange: (dirty: boolean) => list.reportDirty(id, dirty),
+    onPendingChange: (pending: boolean) => list.reportPending(id, pending),
+  });
   const listScroll = useRef(0);
   const editing = dishes.find(dish => dish.id === editor);
   const drink = kind === "cocktail";
@@ -191,7 +202,7 @@ export function MenuBoard({ restaurantId, kind, dishes, categories, allergens, o
     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, listScroll.current)));
   }
 
-  if (editor === "new" || editing) return <DishEditor key={editor} restaurantId={restaurantId} kind={kind} dish={editing}
+  if (editor === "new" || editing) return <DishEditor key={editor} restaurantId={restaurantId} kind={kind} menuId={menu?.id} dish={editing}
     categories={categories} allergens={allergens} options={options} initialCategory={list.category} notice={notice}
     onDirtyChange={changed => list.reportDirty("editor", changed)}
     onPendingChange={pending => list.reportPending("editor", pending)}
@@ -211,6 +222,33 @@ export function MenuBoard({ restaurantId, kind, dishes, categories, allergens, o
     }} />;
 
   return <div className="grid gap-4">
+    {!drink && <section className="panel grid gap-3">
+      {menus.length > 1 && <label>Menù <select aria-label="Menù" value={menu?.id ?? ""} onChange={event => {
+        const id = event.target.value;
+        list.reset(() => { setSelectedMenu(id); setQuery(""); setStatus(""); });
+      }}>
+        {menus.map(item => <option key={item.id} value={item.id}>{item.name_it}{!item.active && " · Inattivo"}</option>)}
+      </select></label>}
+      <details>
+        <summary className="font-semibold">Gestisci i menù</summary>
+        {[...menus, null].map(item => <details className="mt-3" key={item?.id ?? "new"}>
+          <summary>{item ? item.name_it : "Nuovo menù"}{item && !item.active && " · Inattivo"}</summary>
+          {item?.active && publicUrl && <a className="underlined note" href={`${publicUrl}?sezione=${item.id}`} target="_blank" rel="noreferrer">Apri il menù pubblico</a>}
+          <ActionForm key={list.revision} {...track(`menu:${item?.id ?? "new"}`)}
+            run={saveOrdinaryMenu.bind(null, restaurantId, item?.id ?? null)}>
+            <div className="fields">
+              <label>Nome italiano<input name="name_it" required defaultValue={item?.name_it} /></label>
+              <label>Nome inglese<input name="name_en" defaultValue={item?.name_en ?? ""} /></label>
+              <label>Sottotitolo italiano<input name="subtitle_it" defaultValue={item?.subtitle_it ?? ""} /></label>
+              <label>Sottotitolo inglese<input name="subtitle_en" defaultValue={item?.subtitle_en ?? ""} /></label>
+              <label>Posizione<PositionInput value={item?.position ?? Math.min(2147483647, Math.max(-10, ...menus.map(row => row.position)) + 10)} /></label>
+              <label className="check-field"><input name="active" type="checkbox" defaultChecked={item?.active ?? true} /> Attivo</label>
+            </div>
+            <button className="secondary compact justify-self-start">{item ? "Salva menù" : "Crea menù"}</button>
+          </ActionForm>
+        </details>)}
+      </details>
+    </section>}
     {drink && !categories.length && <section className="panel">
       <ActionForm run={initCocktailCategories.bind(null, restaurantId)}>
         <button className="secondary justify-self-start">Prepara le categorie iniziali</button>
@@ -221,15 +259,16 @@ export function MenuBoard({ restaurantId, kind, dishes, categories, allergens, o
       <p className="note my-3">Le posizioni più basse vengono mostrate per prime. Una categoria si elimina quando è vuota.</p>
       <ul className="record-list">{categories.map(category => <li key={category.id} className="py-2">
         <details><summary>{category.name_it} <span className="note">· {category.position}</span></summary>
-          <div className="mt-2"><CategoryForm restaurantId={restaurantId} kind={kind} category={category}
+          <div className="mt-2"><CategoryForm key={list.revision} {...track(`category:${category.id}`)} restaurantId={restaurantId} kind={kind} menuId={menu?.id} category={category}
             initialPosition={nextPosition} used={dishes.some(dish => dish.category_id === category.id)} /></div>
         </details>
       </li>)}</ul>
-      <div className="mt-3"><CategoryForm restaurantId={restaurantId} kind={kind} initialPosition={nextPosition} /></div>
+      <div className="mt-3"><CategoryForm key={`${menu?.id}:${list.revision}`} {...track("category:new")}
+        restaurantId={restaurantId} kind={kind} menuId={menu?.id} initialPosition={nextPosition} /></div>
     </details>
     <section className="panel grid min-w-0 gap-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2>{drink ? "Bevande del ristorante" : "Piatti del ristorante"}</h2>
+        <h2>{drink ? "Bevande del ristorante" : menus.length > 1 ? "Piatti del menù" : "Piatti del ristorante"}</h2>
         <button className="primary compact" type="button" onClick={() => openEditor("new")} disabled={!categories.length}><Plus size={16} /> {drink ? "Nuova bevanda" : "Nuovo piatto"}</button>
       </header>
       {notice && <p className="note" role="status">{notice}</p>}
