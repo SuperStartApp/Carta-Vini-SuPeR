@@ -48,12 +48,20 @@ export function printMenu(source: PublicMenu, options: PrintOptions, flags: { dr
         { language, glass: section === "glass", descriptions: options.descriptions }).wines;
     }
     if (section === "drinks" && !flags.drinks) return [];
-    const groups = section === "menu" ? categories : (source.cocktails ?? []).map(category => ({ ...category, dishes: category.cocktails }));
+    const groups = section === "menu" ? categories : (source.cocktails ?? []).map(category => ({ ...category, formula: undefined, dishes: category.cocktails }));
     return groups.flatMap(category => category.dishes.map((item,i) => {
       const ids = [...new Set(item.allergens.map(allergen => { allergens.set(allergen.id,allergen); return allergen.id; }))].sort((a,b) => a-b);
       const name = t(category.name_it,category.name_en);
-      return { id: item.id, name: t(item.name_it,item.name_en), details: "", price: prices.format(item.price),
-        headings: i === 0 ? [{ level: "category", text: name }] : [], continuation: i === 0 ? "" : name,
+      const formula = category.formula;
+      const headings: PrintWine["headings"] = i === 0 ? [{ level: "category", text: name }] : [];
+      if (formula && i === 0) {
+        headings.push({ level: "formulaPrice", text: prices.format(formula.price) });
+        const description = t(formula.description_it, formula.description_en);
+        if (description && options.descriptions) headings.push({ level: "subtitle", text: description });
+      }
+      return { id: item.id, name: t(item.name_it,item.name_en), details: "",
+        price: formula || item.price == null ? "" : prices.format(item.price),
+        headings, continuation: i === 0 ? "" : name,
         description: options.descriptions ? t(item.description_it,item.description_en) : undefined,
         allergens: ids.length ? `${translations.allergens} ${ids.join(", ")}` : undefined,
         pairings: "paired_wine_ids" in item ? pairings(item as PublicDish) : undefined };

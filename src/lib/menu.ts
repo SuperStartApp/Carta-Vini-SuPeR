@@ -20,8 +20,20 @@ export type PublicItem = {
 };
 
 export type PublicPairing = { wine_id: string; mode: ServingMode };
-export type PublicDish = PublicItem & { paired_wine_ids: string[]; pairings?: PublicPairing[] };
-export type PublicMenuCategory = Label & { dishes: PublicDish[] };
+export const formulaCategoryFields = "formula_enabled,formula_price,formula_description_it,formula_description_en";
+export type FormulaCategoryFields = {
+  formula_enabled?: boolean; formula_price?: number | null;
+  formula_description_it?: string | null; formula_description_en?: string | null;
+};
+export type PublicFormula = { price: number; description_it?: string; description_en?: string };
+export function categoryFormula(category: FormulaCategoryFields): PublicFormula | undefined {
+  if (!category.formula_enabled || category.formula_price == null) return;
+  return { price: category.formula_price, description_it: category.formula_description_it ?? undefined,
+    description_en: category.formula_description_en ?? undefined };
+}
+
+export type PublicDish = Omit<PublicItem, "price"> & { price?: number | null } & { paired_wine_ids: string[]; pairings?: PublicPairing[] };
+export type PublicMenuCategory = Label & { dishes: PublicDish[]; formula?: PublicFormula };
 export type PublicCocktailCategory = Label & { cocktails: PublicItem[] };
 export type OrdinaryMenu = Label & {
   subtitle_it?: string | null; subtitle_en?: string | null;
@@ -36,8 +48,9 @@ export function publicOrdinaryMenus(source: { menus?: PublicOrdinaryMenu[]; menu
   return menus.map((menu: PublicOrdinaryMenu) => ({ ...menu, categories: menu.categories ?? (menu.is_default ? legacy : []) }));
 }
 
-export type MenuCategory = Label & { position: number; menu_id?: string };
-export type Dish = Omit<PublicItem, "allergens"> & {
+export type MenuCategory = Label & FormulaCategoryFields & { position: number; menu_id?: string };
+export type Dish = Omit<PublicItem, "allergens" | "price"> & {
+  price: number | null;
   category_id: string; position: number; status: Status;
   allergen_ids: number[]; wine_ids: string[]; serving_modes: ServingMode[];
 };

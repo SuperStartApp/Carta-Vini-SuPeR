@@ -1,6 +1,6 @@
 import { getAdminRows, getOrdinaryMenus, getReferences, getWines } from "../../lib/data";
 import type { Assignment } from "../../lib/models";
-import { listTables, type Allergen, type Dish, type ListKind, type MenuCategory, type PairingOption } from "../../lib/menu";
+import { formulaCategoryFields, listTables, type Allergen, type Dish, type ListKind, type MenuCategory, type PairingOption } from "../../lib/menu";
 import { records, requireAdmin } from "../../lib/supabase";
 import { MenuBoard } from "../../components/admin-menu";
 import type { ServingMode } from "../../lib/pairing-mode";
@@ -11,7 +11,7 @@ export async function RestaurantMenu({ id, kind = "menu", slug }: { id: string; 
   const tables = listTables[kind];
   const [menus, categories, dishRows, allergenRows, allergenLinks, pairingLinks, assignments, wines, refs] = await Promise.all([
     kind === "menu" ? getOrdinaryMenus(id) : [],
-    getAdminRows<MenuCategory>((a, b) => db.from(tables.categories).select(kind === "menu" ? "id,name_it,name_en,position,menu_id" : "id,name_it,name_en,position")
+    getAdminRows<MenuCategory>((a, b) => db.from(tables.categories).select(kind === "menu" ? `id,name_it,name_en,position,menu_id,${formulaCategoryFields}` : "id,name_it,name_en,position")
       .eq("restaurant_id", id).order("position").order("name_it").order("id").range(a, b)),
     getAdminRows<Omit<Dish, "allergen_ids" | "wine_ids" | "serving_modes">>((a, b) => db.from(tables.items)
       .select("id,category_id,name_it,name_en,description_it,description_en,price,status,position")

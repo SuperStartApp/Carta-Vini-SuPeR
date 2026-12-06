@@ -1,12 +1,12 @@
 "use client";
 
-import type { PublicPairing } from "../lib/menu";
+
 import type { ServingMode } from "../lib/pairing-mode";
 
 import { useId, useRef, useState } from "react";
 import { Beer, Circle, Citrus, Coffee, CupSoda, GlassWater, Info, Martini, Search, Sparkles, Wine, WineOff, X } from "lucide-react";
 import { allergenLegend } from "../lib/allergen-legend";
-import type { Allergen, ListKind, PublicItem } from "../lib/menu";
+import type { Allergen, ListKind, PublicFormula, PublicItem, PublicPairing } from "../lib/menu";
 import type { Label } from "../lib/models";
 import { searchable } from "../lib/search";
 import { AllergenIcon } from "./allergen-icon";
@@ -48,7 +48,8 @@ function drinkCategoryIcon(category: Label) {
 }
 
 export function PublicDishes({ categories, wines = [], lang, money, onWine, kind = "menu" }: {
-  categories: (Label & { dishes: (PublicItem & { paired_wine_ids?: string[]; pairings?: PublicPairing[] })[] })[];
+  categories: (Label & { formula?: PublicFormula;
+    dishes: (Omit<PublicItem, "price"> & { price?: number | null; paired_wine_ids?: string[]; pairings?: PublicPairing[] })[] })[];
   wines?: PublicWine[]; lang: Language; money: Intl.NumberFormat;
   onWine?: (wine: PublicWine, dishId: string, mode: ServingMode) => void; kind?: ListKind;
 }) {
@@ -72,8 +73,7 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
     searchable(`${text(dish, lang)} ${details(dish, lang)} ${dish.name_it} ${dish.description_it ?? ""}`).includes(search)) }))
     .filter(category => category.dishes.length) : active ? [active] : [];
   const showCategoryTitles = Boolean(search && visible.length > 1);
-  const DishTitle = showCategoryTitles ? "h3" : "h2";
-  const PairingTitle = showCategoryTitles ? "h4" : "h3";
+
 
   function open(items: Allergen[], isGuide: boolean, trigger: HTMLButtonElement) {
     dialogTrigger.current = trigger;
@@ -107,8 +107,17 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
     </nav>}
     <div ref={list} className={search ? "grid gap-3 pt-3" : "grid gap-3 pt-2"}>
       {!visible.length && <p role="status" className="public-empty">{drink ? t.drinkNoResults : t.noResults}</p>}
-      {visible.map(category => <section key={category.id}>
-        {showCategoryTitles && <h2 className="dish-category-title">{text(category, lang)}</h2>}
+      {visible.map(category => {
+        const formula = category.formula;
+        const DishTitle = formula || showCategoryTitles ? "h3" : "h2";
+        const PairingTitle = formula || showCategoryTitles ? "h4" : "h3";
+        return <section key={category.id}>
+        {formula ? <header className="grid justify-items-center gap-1 py-3 text-center">
+          <h2 className="dish-category-title">{text(category, lang)}</h2>
+          <strong className="text-2xl text-[var(--accent-ink)]">{money.format(formula.price)}</strong>
+          {details(formula, lang) && <p className="dish-description">{details(formula, lang)}</p>}
+          {search && <p className="note">{lang === "it" ? "Portate incluse nella formula" : "Courses included in the set menu"}</p>}
+        </header> : showCategoryTitles && <h2 className="dish-category-title">{text(category, lang)}</h2>}
         <div className="dish-list">{category.dishes.map(dish => {
           const description = details(dish, lang);
           const pairs = (dish.pairings ?? (dish.paired_wine_ids ?? []).map(wine_id => ({ wine_id, mode: "both" as const })))
@@ -117,7 +126,7 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
               return wine && (mode !== "glass" || (wine.glass_price ?? 0) > 0) ? [{ wine, mode }] : [];
             });
           return <article className="dish-card" key={dish.id} id={`${kind === "cocktail" ? "cocktail" : "dish"}-${dish.id}`} tabIndex={-1}>
-            <header><DishTitle>{text(dish, lang)}</DishTitle><strong>{money.format(dish.price)}</strong></header>
+            <header><DishTitle>{text(dish, lang)}</DishTitle>{!formula && dish.price != null && <strong>{money.format(dish.price)}</strong>}</header>
             {description && <p className="dish-description">{description}</p>}
             {dish.allergens.length > 0 && <section className="dish-allergens" aria-label={t.allergens}>
               <span className="dish-allergen-label">{t.allergens}:</span>
@@ -146,7 +155,8 @@ export function PublicDishes({ categories, wines = [], lang, money, onWine, kind
             </section>}
           </article>;
         })}</div>
-      </section>)}
+      </section>;
+      })}
     </div>
     <dialog ref={dialog} className="boutique-filter-dialog" aria-labelledby={dialogTitle}
       onClose={() => dialogTrigger.current?.focus()} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>

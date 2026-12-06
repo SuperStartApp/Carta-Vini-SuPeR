@@ -1,5 +1,14 @@
 # Stato del progetto
 
+## Smart Formula · Fase 8.5
+
+- Implementazione locale. Le formule riusano le categorie dei menù ordinari. Prezzi individuali preesistenti preservati. Disattivazione e spostamento verso categorie ordinarie protetti se manca il prezzo individuale. Lo zero esplicito torna visibile nel menù alla carta.
+- Verificati 8 controlli post-installazione, conservazione della proiezione 8.4 prima dell’attivazione, rollback della migrazione in caso di errore e due ordini concorrenti di disattivazione e inserimento su PostgreSQL nativo.
+- Collaudo Chrome superato per ricerca e traduzioni, singola RPC pubblica, PDF pubblicato e in bozza, XLSX, sospensione e riattivazione in Smart Service, aggiornamento rapido, duplicazione e disattivazione nel gestionale. Superati lint, typecheck, build e controllo Git.
+- Collaudo funzionale approvato da SuPeR. La revisione finale ha confermato 8/8 verifiche SQL e la protezione concorrente durante lo spostamento di una portata senza prezzo, anche con isolamento `REPEATABLE READ`.
+- SuPeR ha installato la migrazione sul Supabase ufficiale con 8/8 controlli positivi e ha approvato il collaudo grafico, funzionale e SQL. Il frontend 8.4 ha superato la suite browser con schema 8.5 e formule disattivate in ambiente isolato. Rilascio su main autorizzato.
+- [Demo isolata](supabase/demo/smart-formula/README.md), [verifica SQL](supabase/verify/20261206000000_swm_smart_formula.sql) e [procedura di rilascio e recupero](MIGRATION_GUIDE.md#smart-formula--fase-85).
+
 ## Smart Multi Menu · Fase 8.4
 
 - Rilascio applicativo `c19e2dd` pubblicato su `main` e verificato su Vercel Production (`dpl_6boVjDSS66fxyBUVjbTGaTs6668L`). Le tre carte ufficiali rispondono HTTP 200 sugli URL canonici dei QR. Verificati i link storici alle sezioni e i link diretti ai menù pubblicabili.

@@ -45,6 +45,16 @@ Descrizioni, abbinamenti e QR pubblico sono facoltativi. Gli allergeni registrat
 
 Per un PDF combinato, **Inizia ogni sezione su una nuova pagina** è facoltativa e inizialmente disattivata. La legenda allergeni segue i contenuti nell’ultima sezione e usa lo spazio disponibile. Gli abbinamenti disponibili sono raccolti sotto una breve etichetta nella lingua del documento.
 
+## Smart Formula · Fase 8.5
+
+SuPeR ha verificato l’installazione dello schema 8.5 sul Supabase ufficiale. Le prove con formule attive usano la demo isolata. Dopo l’attivazione di una formula, per tornare alla versione precedente seguire la [procedura di recupero](MIGRATION_GUIDE.md#smart-formula--fase-85).
+
+Nella scheda del ristorante aprire **Menù**, scegliere il menù ordinario e aprire **Categorie del menù**. Attivare **Formula a prezzo fisso** per mostrare un prezzo complessivo e, facoltativamente, una descrizione IT/EN. Il prezzo individuale rimane facoltativo mentre la formula è attiva. Usare **Prezzo individuale** per completare le portate segnalate prima di disattivarla.
+
+La carta e il PDF mostrano il prezzo complessivo una sola volta. Nel foglio **Menù** dell’XLSX le portate incluse hanno la cella prezzo vuota. Il foglio **Formule** contiene gli importi complessivi delle formule incluse. Smart Service consente di gestire la disponibilità e gli abbinamenti delle portate con i permessi esistenti.
+
+[Demo, credenziali e collaudo](supabase/demo/smart-formula/README.md).
+
 ## Smart Multi Menu · Fase 8.4
 
 Nella scheda del ristorante, aprire **Menù → Gestisci i menù** per aggiungere un menù ordinario e modificarne testi IT/EN, posizione e attivazione. Con più menù, il selettore circoscrive categorie, piatti e ricerca. Il pulsante **Apri il menù pubblico** usa il collegamento stabile del singolo menù. La carta pubblica mostra un tab per ogni menù attivo con piatti disponibili.

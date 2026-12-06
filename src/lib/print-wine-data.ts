@@ -1,6 +1,6 @@
 import "server-only";
 import type { PublicMenu, PublicWine } from "../components/public-wine-list";
-import { publicOrdinaryMenus, type PublicDish } from "./menu";
+import { categoryFormula, publicOrdinaryMenus, type PublicDish } from "./menu";
 import { getOrdinaryMenus } from "./data";
 import { loadRestaurantExport, type ExportItem, type ExportData } from "./restaurant-export-data";
 import { publicClient, type adminSession } from "./supabase";
@@ -27,7 +27,7 @@ function draftCategories(items: ExportItem[], links: ExportData["pairs"]) {
     categories.set(item.category.id,category);
   }
   return [...categories.values()].sort((a,b) => a.position-b.position || a.name_it.localeCompare(b.name_it,"it") || a.id.localeCompare(b.id))
-    .map(category => ({ ...category, name_en: category.name_en ?? null }));
+    .map(category => ({ ...category, name_en: category.name_en ?? null, formula: categoryFormula(category) }));
 }
 
 export async function loadPrintWineList(id: string, session: NonNullable<Awaited<ReturnType<typeof adminSession>>>, options: PrintOptions) {
@@ -68,7 +68,8 @@ export async function loadPrintWineList(id: string, session: NonNullable<Awaited
       menus: menus.map(menu => ({ ...menu,
         categories: draftCategories(data.menu.filter(item => item.category.menu?.id === menu.id), data.pairs),
       })),
-      cocktails: draftCategories(data.drinks,[]).map(category => ({ ...category,cocktails: category.dishes })) };
+      cocktails: draftCategories(data.drinks,[]).map(category => ({ ...category,cocktails: category.dishes.flatMap(dish =>
+        dish.price == null ? [] : [{ ...dish, price: dish.price }]) })) };
   };
   const [source,logo] = await Promise.all([read(),printLogo(restaurant.logo_url)]);
   const model = printMenu(source,options,{ draft, drinks: restaurant.cocktail_enabled,

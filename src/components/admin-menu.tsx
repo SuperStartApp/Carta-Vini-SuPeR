@@ -18,8 +18,9 @@ function StatusOptions() {
   return Object.entries(statuses).map(([status, label]) => <option key={status} value={status}>{label}</option>);
 }
 
-function PriceInput({ value }: { value?: number }) {
-  return <input name="price" type="number" min="0" max="999999.99" step="0.01" defaultValue={value} required />;
+function PriceInput({ value, optional = false }: { value?: number | null; optional?: boolean }) {
+  return <input name="price" type="number" min="0" max="999999.99" step="0.01" defaultValue={value ?? undefined}
+    required={!optional} placeholder={optional ? "Non impostato" : undefined} />;
 }
 
 function PositionInput({ value }: { value: number }) {
@@ -69,6 +70,8 @@ function DishEditor({ restaurantId, kind, menuId, dish, categories, allergens, o
   onSaved: (id: string, notice: string) => void; onNew: () => void; onCancel: () => void;
   onDirtyChange: (dirty: boolean) => void; onPendingChange: (pending: boolean) => void;
 }) {
+  const [categoryId, setCategoryId] = useState(dish?.category_id ?? (initialCategory || categories[0]?.id || ""));
+  const formula = kind === "menu" && categories.find(category => category.id === categoryId)?.formula_enabled === true;
   const [allergenIds, setAllergens] = useState(dish?.allergen_ids ?? []);
   const [wineIds, setWines] = useState(dish?.wine_ids ?? []);
   const [modes, setModes] = useState<Record<string, ServingMode>>(() => Object.fromEntries(
@@ -91,7 +94,7 @@ function DishEditor({ restaurantId, kind, menuId, dish, categories, allergens, o
       <fieldset className="grid gap-3">
         <legend className="mb-2 font-semibold">{drink ? "Informazioni della bevanda" : "Informazioni del piatto"}</legend>
         <div className="fields">
-          <label>Categoria<select name="category_id" required defaultValue={dish?.category_id ?? (initialCategory || categories[0]?.id || "")}>
+          <label>Categoria<select name="category_id" required value={categoryId} onChange={event => setCategoryId(event.target.value)}>
             {!categories.length && <option value="">Crea prima una categoria</option>}
             {categories.map(category => <option key={category.id} value={category.id}>{category.name_it}</option>)}
           </select></label>
@@ -100,7 +103,8 @@ function DishEditor({ restaurantId, kind, menuId, dish, categories, allergens, o
           <label>Nome inglese<input name="name_en" defaultValue={dish?.name_en ?? ""} /></label>
           <label>Descrizione italiana<textarea name="description_it" rows={2} defaultValue={dish?.description_it ?? ""} /></label>
           <label>Descrizione inglese<textarea name="description_en" rows={2} defaultValue={dish?.description_en ?? ""} /></label>
-          <label>Prezzo (€)<PriceInput value={dish?.price} /></label>
+          <label>{formula ? "Prezzo individuale (€)" : "Prezzo (€)"}<PriceInput value={dish?.price} optional={formula} />
+            {formula && <span className="note">Facoltativo. Se presente, resta memorizzato per il menù alla carta.</span>}</label>
         </div>
       </fieldset>
       <fieldset className="grid gap-2 border-t border-line pt-3">
@@ -143,6 +147,7 @@ function CategoryForm({ restaurantId, kind, menuId, category, used, initialPosit
   restaurantId: string; kind: ListKind; menuId?: string; category?: MenuCategory; used?: boolean; initialPosition: number;
   onDirtyChange: (dirty: boolean) => void; onPendingChange: (pending: boolean) => void;
 }) {
+  const [formulaEnabled, setFormulaEnabled] = useState(category?.formula_enabled === true);
   return <ActionForm onDirtyChange={onDirtyChange} onPendingChange={onPendingChange} run={form => {
     if (form.get("operation") === "delete" && !window.confirm("Eliminare questa categoria?")) return Promise.resolve();
     return saveMenuCategory(restaurantId, category?.id ?? null, form, kind, menuId);
@@ -152,6 +157,18 @@ function CategoryForm({ restaurantId, kind, menuId, category, used, initialPosit
       <label>Nome inglese<input name="name_en" defaultValue={category?.name_en ?? ""} /></label>
       <label>Posizione<PositionInput value={category?.position ?? initialPosition} /></label>
     </div>
+    {kind === "menu" && <>
+      <label className="check-field"><input type="checkbox" name="formula_enabled" checked={formulaEnabled}
+        onChange={event => setFormulaEnabled(event.target.checked)} /> Formula a prezzo fisso</label>
+      <div hidden={!formulaEnabled} className={formulaEnabled ? "fields" : undefined}>
+        <label>Prezzo complessivo (€)<input type="number" name="formula_price" min="0.01" max="999999.99"
+          step="0.01" required={formulaEnabled} defaultValue={category?.formula_price ?? undefined} /></label>
+        <label>Descrizione italiana della formula<textarea name="formula_description_it" rows={2}
+          defaultValue={category?.formula_description_it ?? ""} /></label>
+        <label>Descrizione inglese della formula<textarea name="formula_description_en" rows={2}
+          defaultValue={category?.formula_description_en ?? ""} /></label>
+      </div>
+    </>}
     <div className="flex flex-wrap gap-2">
       <button className="secondary compact">{category ? "Salva categoria" : "Aggiungi categoria"}</button>
       {category && <button disabled={used} title={used ? "La categoria contiene voci" : undefined}
@@ -258,7 +275,7 @@ export function MenuBoard({ restaurantId, kind, dishes: allDishes, categories: a
       <summary className="font-semibold">{drink ? "Categorie Drink List" : "Categorie del menù"}</summary>
       <p className="note my-3">Le posizioni più basse vengono mostrate per prime. Una categoria si elimina quando è vuota.</p>
       <ul className="record-list">{categories.map(category => <li key={category.id} className="py-2">
-        <details><summary>{category.name_it} <span className="note">· {category.position}</span></summary>
+        <details><summary>{category.name_it} <span className="note">· {category.position}{category.formula_enabled ? " · Formula" : ""}</span></summary>
           <div className="mt-2"><CategoryForm key={list.revision} {...track(`category:${category.id}`)} restaurantId={restaurantId} kind={kind} menuId={menu?.id} category={category}
             initialPosition={nextPosition} used={dishes.some(dish => dish.category_id === category.id)} /></div>
         </details>
@@ -297,7 +314,8 @@ export function MenuBoard({ restaurantId, kind, dishes: allDishes, categories: a
             }}>
               <input type="hidden" name="expected_status" value={dish.status} />
               <div className="fields three">
-                <label>Prezzo (€)<PriceInput value={dish.price} /></label>
+                <label>{category.formula_enabled ? "Prezzo individuale (€)" : "Prezzo (€)"}
+                  <PriceInput value={dish.price} optional={category.formula_enabled === true} /></label>
                 <label>Stato<select name="status" defaultValue={dish.status}><StatusOptions /></select></label>
                 <label>Posizione<PositionInput value={dish.position} /></label>
               </div>

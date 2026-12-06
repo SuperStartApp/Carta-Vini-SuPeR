@@ -163,8 +163,8 @@ try {
   await book.xlsx.load(await exportResult.body());
   const exportedMenu = book.getWorksheet("Menù");
   assert.equal(exportedMenu.rowCount, 29);
-  assert.deepEqual(exportedMenu.getRow(1).values.slice(-2), ["Menù","ID menù"]);
-  assert.deepEqual(exportedMenu.getRow(2).values.slice(-2), ["Breakfast",breakfast]);
+  assert.deepEqual(exportedMenu.getRow(1).values.slice(7,9), ["Menù","ID menù"]);
+  assert.deepEqual(exportedMenu.getRow(2).values.slice(7,9), ["Breakfast",breakfast]);
   assert.deepEqual(book.getWorksheet("Abbinamenti gastronomici").getRow(2).values.slice(-2), ["Breakfast",breakfast]);
 
   const service = await browser.newPage({ viewport: { width: 375, height: 812 } });

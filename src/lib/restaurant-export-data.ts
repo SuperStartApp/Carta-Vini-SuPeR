@@ -2,7 +2,7 @@ import "server-only";
 import { getAdminRows } from "./data";
 import { requireAdmin } from "./supabase";
 import type { Assignment, Restaurant, Status } from "./models";
-import { listTables, type Allergen, type ListKind } from "./menu";
+import { formulaCategoryFields, listTables, type FormulaCategoryFields, type Allergen, type ListKind } from "./menu";
 import type { ServingMode } from "./pairing-mode";
 
 export const exportAreas = { wines: "Carta vini", glass: "Vini al calice", menu: "Menù", drinks: "Drink List", pairs: "Abbinamenti gastronomici" } as const;
@@ -18,8 +18,8 @@ export type ExportWine = Assignment & { wine: {
   grapes: { percentage: number | null; grape: { name: string } }[];
   aging: { method: Named }[]; characteristics: { characteristic: Named }[];
 } };
-export type ExportItem = { id: string; name_it: string; name_en?: string; description_it: string | null; description_en?: string; price: number; status: Status;
-  category: Named & { position: number; menu?: Named & { position: number } }; allergens: { allergen: Allergen }[] };
+export type ExportItem = { id: string; name_it: string; name_en?: string; description_it: string | null; description_en?: string; price: number | null; status: Status;
+  category: Named & FormulaCategoryFields & { position: number; menu?: Named & { position: number } }; allergens: { allergen: Allergen }[] };
 export type ExportData = { restaurant: Pick<Restaurant,"name" | "slug">; wines: ExportWine[]; menu: ExportItem[];
   drinks: ExportItem[]; categoryOrder: { category_id: string; position: number }[];
   pairs: { dish_id: string; wine_id: string; slot: number; serving_mode: ServingMode }[] };
@@ -32,7 +32,7 @@ export async function loadRestaurantExport(id: string, options: ExportOptions): 
   const items = (kind: ListKind) => {
     const tables = listTables[kind];
     const category = kind === "menu"
-      ? "swm_menu_categories!inner(id,name_it,name_en,position,menu_id,menu:swm_menus(id,name_it,name_en,position))"
+      ? `swm_menu_categories!inner(id,name_it,name_en,position,menu_id,${formulaCategoryFields},menu:swm_menus(id,name_it,name_en,position))`
       : "swm_cocktail_categories(id,name_it,name_en,position)";
     return getAdminRows<ExportItem>((a,b) => {
       const query = db.from(tables.items)

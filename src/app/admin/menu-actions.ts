@@ -11,8 +11,8 @@ function field(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
 }
 
-function price(form: FormData) {
-  const raw = field(form, "price").replace(",", ".");
+function price(form: FormData, key = "price") {
+  const raw = field(form, key).replace(",", ".");
   if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) > 999999.99) {
     throw new Error("Inserisci un prezzo valido con al massimo due decimali.");
   }
@@ -37,10 +37,11 @@ function name(form: FormData) {
   return value;
 }
 
-function check(error: { code?: string } | null, categoryDelete = false) {
+function check(error: { code?: string; message?: string } | null, categoryDelete = false) {
   if (!error) return;
   if (error.code === "40001") throw new Error("Disponibilità o abbinamenti aggiornati da un altro utente. Ricarica l’elenco prima di riprovare.");
   if (error.code === "PGRST202") throw new Error("L’operazione richiede l’installazione della migrazione del modulo.");
+  if (error.code === "P8501" || error.code === "P8502") throw new Error(error.message ?? "Controlla i prezzi individuali.");
   if (error.code === "23505") throw new Error("Esiste già una voce con questi dati.");
   if (categoryDelete && ["23503", "23001"].includes(error.code ?? "")) throw new Error("Sposta o elimina le voci prima di eliminare la categoria.");
   if (error.code === "23503") throw new Error("Categoria, allergene o vino abbinato non più disponibile per questo ristorante.");
@@ -79,7 +80,7 @@ export async function saveDish(restaurantId: string, dishId: string | null, form
       id: dishId, restaurant_id: restaurantId, category_id: category,
       name_it: name(form), name_en: field(form, "name_en") || null,
       description_it: field(form, "description_it") || null, description_en: field(form, "description_en") || null,
-      price: price(form), status: status(form),
+      ...(kind === "cocktail" || field(form, "price") ? { price: price(form) } : {}), status: status(form),
       ...(dishId && form.has("expected_status") ? { expected_status: field(form, "expected_status") } : {}),
       ...(dishId && kind === "menu" && form.has("expected_pairings")
         ? { expected_pairings: JSON.parse(field(form, "expected_pairings")) } : {}),
@@ -120,7 +121,9 @@ export async function changeDish(restaurantId: string, dishId: string, form: For
       refresh(restaurantId);
       return { success: drink ? "Copia creata come bevanda sospesa." : "Copia creata come piatto sospeso." };
     }
-    let query = operation === "delete" ? table.delete() : table.update({ price: price(form), status: status(form), position: position(form) });
+    let query = operation === "delete" ? table.delete() : table.update({
+      ...(drink || field(form, "price") ? { price: price(form) } : {}), status: status(form), position: position(form),
+    });
     const expected = field(form, "expected_status");
     if (operation !== "delete" && Object.hasOwn(statuses, expected)) query = query.eq("status", expected);
     const { data, error } = await query.eq("restaurant_id", restaurantId).eq("id", dishId).select("id").maybeSingle();
@@ -158,7 +161,17 @@ export async function saveMenuCategory(restaurantId: string, categoryId: string 
       const query = table.delete().eq("restaurant_id", restaurantId).eq("id", categoryId);
       check((await (menuId ? query.eq("menu_id", menuId) : query).select("id").single()).error, true);
     } else {
-      const row = { name_it: name(form), name_en: field(form, "name_en") || null, position: position(form) };
+      const formulaEnabled = kind === "menu" && form.has("formula_enabled");
+      const formulaPrice = formulaEnabled ? price(form, "formula_price") : null;
+      if (formulaPrice === 0) throw new Error("Il prezzo della formula deve essere positivo.");
+      const row = { name_it: name(form), name_en: field(form, "name_en") || null, position: position(form),
+        ...(kind === "menu" ? {
+          formula_enabled: formulaEnabled,
+          ...(formulaEnabled ? { formula_price: formulaPrice,
+            formula_description_it: field(form, "formula_description_it") || null,
+            formula_description_en: field(form, "formula_description_en") || null } : {}),
+        } : {}),
+      };
       const query = categoryId ? table.update(row).eq("restaurant_id", restaurantId).eq("id", categoryId)
         : table.insert({ ...row, restaurant_id: restaurantId, ...(menuId ? { menu_id: menuId } : {}) });
       check((await (categoryId && menuId ? query.eq("menu_id", menuId) : query).select("id").single()).error);

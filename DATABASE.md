@@ -15,6 +15,16 @@ Questo inventario deriva dalle migrazioni versionate. Il database ufficiale è c
 
 Gli indici coprono, tra gli altri, le assegnazioni per vino, cantina, regione, denominazione, categorie di piatti e bevande, abbinamenti, membership per locale e storico per locale e data. Le migrazioni sono la fonte per definizioni, indici, check, default e vincoli compositi. Prima del trasferimento verificare anche gli URL di immagini nei dati. Il repository non definisce bucket o policy Storage.
 
+## Smart Formula
+
+SuPeR ha installato `20261206000000_swm_smart_formula.sql` sul Supabase ufficiale e ha confermato 8/8 verifiche post-installazione.
+
+La [migrazione 8.5](supabase/migrations/20261206000000_swm_smart_formula.sql) aggiunge a `swm_menu_categories` il flag `formula_enabled` con default disattivato, `formula_price` e le descrizioni IT/EN. I prezzi di formula valorizzati devono essere compresi fra 0,01 e 999.999,99. `swm_dishes.price` ammette `NULL` per le sole formule attive. Il prezzo individuale zero resta un normale valore numerico.
+
+I trigger applicano la regola alle scritture dirette e alla RPC `swm_save_dish`. L’inserimento o spostamento di una portata senza prezzo acquisisce il blocco e aggiorna la versione della categoria, così una disattivazione concorrente vede la portata oppure viene respinta dal database. La disattivazione elenca le portate prive di prezzo. L’assenza del campo prezzo in un aggiornamento conserva il valore esistente.
+
+`swm_public_menu` aggiunge `formula` alle sole categorie formula pubblicabili e omette il prezzo individuale delle portate incluse. Gli overload Smart Service per menù e abbinamenti aggiungono il nome della formula mantenendo le firme e i grant esistenti. [Controlli post-installazione in sola lettura](supabase/verify/20261206000000_swm_smart_formula.sql).
+
 ## Smart Multi Menu
 
 L’amministratore ha applicato `20261205000000_swm_multi_menu.sql` al Supabase ufficiale e ha confermato 10/10 verifiche post-installazione.

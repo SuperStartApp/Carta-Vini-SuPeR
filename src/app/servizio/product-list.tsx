@@ -65,6 +65,7 @@ export function ServiceProductList({ restaurant, kind, list }: {
       return <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3" key={row.id}>
         <div className="min-w-0 wrap-break-word">
           <strong>{row.name}</strong>
+          {row.formula_name && <p className="note">Formula · {row.formula_name}</p>}
           {facts.length > 0 && <p className="note">{facts.join(" · ")}</p>}
           <p className="text-sm">{withoutPrice ? `Senza prezzo${row.blocked ? ` · ${availabilityLabel}` : ""}`
             : `${row.price !== null ? money.format(row.price) + " · " : ""}${availabilityLabel}`}</p>

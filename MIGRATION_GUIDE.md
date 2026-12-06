@@ -2,6 +2,16 @@
 
 Questa procedura va provata su un progetto di destinazione isolato. La separazione dell’istanza ufficiale, la finestra di cambio e qualsiasi scrittura richiedono un’autorizzazione separata. Mantenere dominio pubblico e slug.
 
+## Smart Formula · Fase 8.5
+
+La migrazione 8.5 è già installata sul Supabase ufficiale con 8/8 esiti confermati da SuPeR. Le istruzioni di applicazione valgono per una destinazione nuova o isolata.
+
+1. Acquisire uno snapshot SuPeR coerente e confrontare categorie, piatti e prezzi. Applicare la [migrazione 8.5](supabase/migrations/20261206000000_swm_smart_formula.sql) in un’unica sessione dopo la 8.4 ed eseguire le [verifiche SQL in sola lettura](supabase/verify/20261206000000_swm_smart_formula.sql). Prima del deploy mantenere le formule disattivate. Il frontend 8.4 riceve così la proiezione storica con prezzi individuali numerici.
+2. Verificare che il nuovo deploy sia attivo prima di configurare le formule. In un trasferimento da una sorgente già a 8.5 importare i campi della categoria, incluso il flag, prima delle portate. Preservare la distinzione tra `NULL` e `0` e confrontare la proiezione pubblica e il foglio Formule dopo l’import.
+3. In caso di errore prima del `COMMIT`, lasciare che la sessione annulli la transazione oppure eseguire `ROLLBACK` nella stessa sessione. Se l’esito di `COMMIT` è incerto, verificare da una nuova sessione la presenza di colonne e trigger e confrontare lo snapshot prima di ripetere operazioni.
+4. Dopo la prima attivazione, mantenere un frontend compatibile con 8.5 o distribuire una correzione in avanti. Prima di tornare a 8.4, acquisire uno snapshot e sospendere le scritture SuPeR. Censire per ristorante, menù e categoria tutte le portate con `swm_dishes.price IS NULL`, comprese quelle sospese o indisponibili. Completare i prezzi di tali portate nel gestionale 8.5, mentre le formule sono ancora attive, con importi approvati da SuPeR. I prezzi già memorizzati vanno preservati. Usare zero solo quando è il prezzo alla carta approvato.
+5. Confrontare lo snapshot e verificare che il censimento dei `NULL` sia vuoto. Disattivare tutte le formule dal gestionale 8.5 e rieseguire la verifica SQL in sola lettura. Controllare che la proiezione pubblica abbia prezzi individuali numerici e che le proiezioni di stampa e di esportazione siano utilizzabili dal frontend precedente. Solo dopo esito positivo si può effettuare il rollback applicativo e riaprire le scritture. Se i prezzi mancanti non possono essere decisi senza alterare l’offerta, mantenere il frontend compatibile con 8.5.
+
 ## Smart Multi Menu · Fase 8.4
 
 SuPeR ha già applicato la migrazione al progetto ufficiale e confermato 10/10 verifiche. La procedura di applicazione serve per una destinazione nuova o isolata.

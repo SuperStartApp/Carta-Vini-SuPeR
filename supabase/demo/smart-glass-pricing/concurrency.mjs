@@ -6,11 +6,12 @@ import { setTimeout } from "node:timers/promises";
 import { accounts, id, migration, originalWine, restaurants, seed, slugs } from "./database.mjs";
 
 const psql = process.env.SWM_DEMO_PSQL || "C:/Program Files/PostgreSQL/18/bin/psql.exe";
-const multiMenu = process.env.SWM_DEMO_MULTI_MENU === "1";
-const args = ["-X", "-w", "-h", "127.0.0.1", "-p", multiMenu ? "55485" : "55483", "-U", "postgres", "-d", "postgres", "-qAt",
+const formula = process.env.SWM_DEMO_SMART_FORMULA === "1";
+const multiMenu = formula || process.env.SWM_DEMO_MULTI_MENU === "1";
+const args = ["-X", "-w", "-h", "127.0.0.1", "-p", formula ? "55488" : multiMenu ? "55485" : "55483", "-U", "postgres", "-d", "postgres", "-qAt",
   "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose"];
 const query = sql => execFileSync(psql, args, { input: sql, encoding: "utf8", timeout: 15000 }).trim();
-const cluster = resolve(multiMenu ? "supabase/.temp/multi-menu-pg" : "supabase/.temp/smart-glass-pg");
+const cluster = resolve(formula ? "supabase/.temp/smart-formula-pg" : multiMenu ? "supabase/.temp/multi-menu-pg" : "supabase/.temp/smart-glass-pg");
 assert.equal(resolve(query("show data_directory;")).toLowerCase(), cluster.toLowerCase(), "Cluster demo dedicato richiesto");
 assert.equal(query("select to_regclass('public.swm_restaurants') is null;"), "t", "Avviare con un cluster demo vuoto");
 
@@ -39,6 +40,7 @@ query(`insert into public.swm_restaurants(id,name,slug,is_published) values
   ${seed}`);
 
 if (multiMenu) await query(await readFile("supabase/migrations/20261205000000_swm_multi_menu.sql", "utf8"));
+if (formula) await query(await readFile("supabase/migrations/20261206000000_swm_smart_formula.sql", "utf8"));
 
 const [admin, staff] = accounts;
 const auth = user => `set local role authenticated;
@@ -139,4 +141,20 @@ if (multiMenu) {
   assert.equal(staleToggle.output, "f");
   assert.equal(query(`select price from public.swm_dishes where id='${dish}';`), "18.00");
 }
-console.log(`Concorrenza PostgreSQL OK · ${multiMenu ? 6 : 4} operazioni in attesa di lock osservate, entrambe le direzioni e prezzi finali verificati`);
+if (formula) {
+  const match = `restaurant_id='${restaurant}' and id='${id(301)}'`;
+  const disable = `update public.swm_menu_categories set formula_enabled=false where ${match};`;
+  const enable = `update public.swm_menu_categories set formula_enabled=true, formula_price=12 where ${match};`;
+  const insert = `insert into public.swm_dishes(restaurant_id,id,category_id,name_it,price)
+    values ('${restaurant}','${id(880)}','${id(301)}','Portata simultanea',null);`;
+  query(enable);
+  const inserted = await race(admin, insert, admin, disable);
+  assert.notEqual(inserted.code, 0);
+  assert.match(inserted.error, /P8502/);
+  query(`delete from public.swm_dishes where id='${id(880)}';`);
+  const disabled = await race(admin, disable, admin, insert);
+  assert.notEqual(disabled.code, 0);
+  assert.match(disabled.error, /P8501/);
+  assert.equal(query(`select count(*) from public.swm_dishes where id='${id(880)}';`), "0");
+}
+console.log(`Concorrenza PostgreSQL OK · ${formula ? 8 : multiMenu ? 6 : 4} operazioni in attesa di lock osservate, entrambe le direzioni e prezzi finali verificati`);

@@ -162,6 +162,14 @@ L’editor conserva i dati non salvati nelle sezioni richiudibili e mostra lo st
 Print Studio usa l’endpoint protetto e il template React-pdf esistenti. Un modello dedicato trasforma l’albero dell’occasione in titolo, date, condizioni, percorsi, portate, inclusioni e legenda. Per un’occasione pubblicabile, la stampa di tutti i percorsi include quelli attivi con contenuti. Si può stampare separatamente un percorso inattivo come bozza. Le occasioni programmate, scadute, disattivate o con ristorante in bozza producono documenti Bozza senza QR. PNG/JPEG del logo passano dal recupero protetto esistente. Limite di risposta 4 MB, nessuna archiviazione.
 
 
+## Smart Formula – Fase 8.5
+
+SuPeR ha approvato la fase e confermato l’installazione dello schema 8.5 sul Supabase ufficiale con 8/8 controlli positivi. Il rilascio mantiene inattive le formule sui ristoranti ufficiali.
+
+Una categoria di un menù ordinario può rappresentare una formula con prezzo positivo e descrizioni IT/EN facoltative. Posizione e nome coincidono con quelli della categoria. I prezzi individuali restano memorizzati. Un prezzo individuale `NULL` significa che manca un prezzo alla carta e viene accettato soltanto in una formula attiva. Per ritornare alla vendita alla carta, ogni portata deve avere un prezzo. Lo zero esplicito è valido.
+
+La carta riusa la singola RPC pubblica e rende riconoscibile la formula anche nella ricerca. La stampa riporta l’importo nell’intestazione e l’export lo conserva una sola volta nel foglio Formule. Smart Service conserva accessi, abbinamenti e disponibilità per portata. Menù Speciali, Newsletter Studio, PWA e Smart Glass Pricing restano indipendenti. Business Studio, Inventario, Margini e Analytics restano in standby.
+
 ## Smart Multi Menu – Fase 8.4
 
 SuPeR ha approvato la fase e verificato l’installazione dello schema 8.4 sul Supabase ufficiale con 10/10 controlli positivi.

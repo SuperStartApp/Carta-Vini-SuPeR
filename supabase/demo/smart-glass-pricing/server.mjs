@@ -3,9 +3,11 @@ import { createHmac } from "node:crypto";
 import { accounts, password, smartGlassDatabase } from "./database.mjs";
 
 const port = Number(process.env.SWM_DEMO_API_PORT ?? 55482);
-const multiMenu = process.env.SWM_DEMO_MULTI_MENU === "1";
+const formula = process.env.SWM_DEMO_SMART_FORMULA === "1";
+const multiMenu = formula || process.env.SWM_DEMO_MULTI_MENU === "1";
 const { as, invoke, subscribe } = multiMenu
-  ? await (await import("../multi-menu/database.mjs")).multiMenuDatabase() : await smartGlassDatabase();
+  ? await (await import("../smart-formula/database.mjs")).smartFormulaDatabase({ seedFormulas: formula })
+  : await smartGlassDatabase();
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const tokens = new Map(accounts.map(user => {
   const payload = [encode({ alg: "HS256", typ: "JWT" }), encode({
@@ -50,10 +52,11 @@ const writable = {
   swm_service_settings: ["restaurant_id","enabled","can_glass","can_glass_prices","can_wines","can_dishes","can_drinks","can_pairings"],
 };
 if (multiMenu) {
-  scalarFields.add("menu_id");
+  for (const field of ["menu_id","dish_id","cocktail_id"]) scalarFields.add(field);
   writable.swm_menus = ["restaurant_id","name_it","name_en","subtitle_it","subtitle_en","position","active"];
   writable.swm_menu_categories = ["restaurant_id","menu_id","name_it","name_en","position"];
   writable.swm_dishes = ["price","status","position"];
+  writable.swm_menu_categories.push("formula_enabled","formula_price","formula_description_it","formula_description_en");
 }
 const wineProjection = `to_jsonb(t) || jsonb_build_object('wine', (
   select to_jsonb(w) || jsonb_build_object('category',to_jsonb(c),'winery',to_jsonb(b),
@@ -155,6 +158,10 @@ createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD") return send({ message: "Metodo demo non disponibile" }, 405);
     const selected = url.searchParams.get("select") ?? "";
     let projection = "to_jsonb(t)";
+    if (multiMenu && name === "swm_dishes" && selected === "category_id,name_it,name_en,description_it,description_en,price") {
+      projection = "jsonb_build_object('category_id',t.category_id,'name_it',t.name_it,'name_en',t.name_en," +
+        "'description_it',t.description_it,'description_en',t.description_en,'price',t.price)";
+    }
     if (name === "swm_restaurant_wines" && selected.includes("wine:")) projection = wineProjection;
     if (multiMenu && name === "swm_dishes" && selected.includes("category:")) {
       projection += ` || jsonb_build_object('category',(select to_jsonb(c) || jsonb_build_object('menu',to_jsonb(m))
@@ -183,4 +190,4 @@ createServer(async (req, res) => {
   } catch (error) {
     return send({ code: error.code, message: error.message }, error.code === "42501" ? 403 : 400);
   }
-}).listen(port, "127.0.0.1", () => console.log(`API demo ${multiMenu ? "Smart Multi Menu" : "Smart Glass Pricing"} su http://127.0.0.1:${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`API demo ${formula ? "Smart Formula" : multiMenu ? "Smart Multi Menu" : "Smart Glass Pricing"} su http://127.0.0.1:${port}`));

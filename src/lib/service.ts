@@ -21,7 +21,7 @@ export const serviceModules = { wines: "Vini", glass: "Calici", dishes: "Menù",
 export type ServiceModule = keyof typeof serviceModules;
 export type ServiceProduct = {
   id: string; name: string; winery: string | null; vintage: number | null; volume_ml: number | null;
-  price: number | null; status: "available" | "suspended" | "unavailable"; blocked: boolean; expected: string;
+  price: number | null; formula_name?: string | null; status: "available" | "suspended" | "unavailable"; blocked: boolean; expected: string;
 };
 export type ServiceList = {
   items: ServiceProduct[]; categories: { id: string; name: string }[];

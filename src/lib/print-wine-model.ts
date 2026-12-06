@@ -7,7 +7,7 @@ export type PrintWine = {
   name: string;
   details: string;
   price: string;
-  headings: { level: "section" | "subtitle" | "category" | "country" | "region" | "winery" | "legend"; text: string }[];
+  headings: { level: "section" | "subtitle" | "category" | "formulaPrice" | "country" | "region" | "winery" | "legend"; text: string }[];
   continuation: string;
   description?: string;
   allergens?: string;

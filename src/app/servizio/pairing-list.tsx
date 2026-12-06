@@ -97,7 +97,7 @@ export function PairingList({ restaurant, dishes }: { restaurant: string; dishes
   if (!dishes.length) return <p className="note">Nessun piatto corrisponde ai filtri.</p>;
   return <div className="grid gap-2">{dishes.map((dish, i) => <div key={dish.id} className="grid gap-2">
     {(i === 0 || dishes[i-1].category !== dish.category || dishes[i-1].category_position !== dish.category_position)
-      && <h3 className="font-semibold">{dish.category}</h3>}
+      && <h3 className="font-semibold">{dish.category}{dish.formula_name && " · Formula"}</h3>}
     <PairingEditor restaurant={restaurant} dish={dish} />
   </div>)}</div>;
 }

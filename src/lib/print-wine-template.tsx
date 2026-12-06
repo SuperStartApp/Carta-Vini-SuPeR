@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
   logo: { width: 112, height: 54, objectFit: "contain", alignSelf: "center", marginBottom: 12 },
   draft: { marginTop: 6, fontFamily: "Helvetica-Oblique", fontSize: 9, color: "#645961" },
   section: { fontFamily: "Times-Roman", fontSize: 30, marginTop: 18, marginBottom: 4 },
+  formulaPrice: { fontFamily: "Helvetica-Bold", fontSize: 13, marginBottom: 5 },
   category: { fontFamily: "Times-Roman", fontSize: 24, marginTop: 16, marginBottom: 5 },
   country: { fontFamily: "Helvetica-Bold", fontSize: 8, letterSpacing: 1.25, color: "#61545a", marginTop: 9, marginBottom: 2 },
   region: { fontFamily: "Times-Bold", fontSize: 14, marginTop: 6, marginBottom: 3 },
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
   priceLabel: { textAlign: "right", fontSize: 8.5, color: "#51454c", marginTop: 3 },
 });
 
-const compactSpace = { category: 13, country: 8, region: 5, winery: 5, section: 18, subtitle: 5, legend: 10 };
+const compactSpace = { formulaPrice: 0, category: 13, country: 8, region: 5, winery: 5, section: 18, subtitle: 5, legend: 10 };
 
 function firstWineContext(children: ReactNode, contexts: Map<string, string>) {
   for (const child of Children.toArray(children)) {
@@ -91,7 +92,7 @@ export function PrintWineDocument({ model, options }: { model: PrintMenu; option
       {model.occasion?.conditions && <Text style={styles.conditions}>{model.occasion.conditions}</Text>}
       {model.rows.map(wine => <View key={wine.id} id={wine.id} wrap={wine.allowWrap ?? false} break={wine.pageBreak} minPresenceAhead={wine.keepWithNext}>
         {wine.headings.map(heading => <Text key={heading.level} style={[styles[heading.level],
-          ...(heading.level === "section" || heading.level === "category" || heading.level === "winery" || heading.level === "legend" ? [ink] : []),
+          ...(heading.level === "section" || heading.level === "formulaPrice" || heading.level === "category" || heading.level === "winery" || heading.level === "legend" ? [ink] : []),
           ...(!options.descriptions ? [{ marginTop: compactSpace[heading.level] }] : [])]}>
           {heading.level === "country" ? heading.text.toLocaleUpperCase("it") : heading.text}
         </Text>)}
