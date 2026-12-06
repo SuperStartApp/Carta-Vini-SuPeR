@@ -2,6 +2,9 @@
 
 ## Smart Formula · Fase 8.5
 
+- Rilascio applicativo `1b7f8b2` su `main`, verificato su Vercel Production (`dpl_7U7bYQGKo31kzYYKMmDUGsUmqE7K`). Le tre carte ufficiali rispondono HTTP 200. Confronto della RPC prima e dopo il deploy positivo per menù ordinari, prezzi e vini. L’unica differenza osservata riguardava la comparsa dell’Americano nella Drink List del Virgilio. Nessuna scrittura o attivazione di formule effettuata durante il rilascio.
+- In produzione verificati i link delle sezioni pubbliche, i Menù Speciali dove pubblicati, le protezioni anonime Smart Service, Print, Export e Newsletter Studio, il manifest PWA e le quattro icone. Salvataggi autenticati, concorrenza, PDF e XLSX con formule sono stati verificati con dati isolati.
+
 - Implementazione locale. Le formule riusano le categorie dei menù ordinari. Prezzi individuali preesistenti preservati. Disattivazione e spostamento verso categorie ordinarie protetti se manca il prezzo individuale. Lo zero esplicito torna visibile nel menù alla carta.
 - Verificati 8 controlli post-installazione, conservazione della proiezione 8.4 prima dell’attivazione, rollback della migrazione in caso di errore e due ordini concorrenti di disattivazione e inserimento su PostgreSQL nativo.
 - Collaudo Chrome superato per ricerca e traduzioni, singola RPC pubblica, PDF pubblicato e in bozza, XLSX, sospensione e riattivazione in Smart Service, aggiornamento rapido, duplicazione e disattivazione nel gestionale. Superati lint, typecheck, build e controllo Git.
