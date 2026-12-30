@@ -37,12 +37,12 @@ await check('off uses only old newsletter',async()=>{calls=[];assert.equal((awai
 env.SWM_INLOCALE_CUTOVER='preview';
 await check('preview disables legacy credentials',()=>assert.equal(cfg.supabaseConfig(),null));
 await check('preview public config uses master',()=>assert.equal(cut.masterPublicConfig().url,cut.masterUrl));
-await check('preview prevents newsletter writes even when master secret present',async()=>{env.SWM_MASTER_NEWSLETTER_KEY='sb_secret_fake';calls=[];assert.equal((await route.POST(req())).status,503);assert.equal(calls.length,0)});
+await check('preview prevents newsletter writes even when master secret present',async()=>{env.SWM_NEWSLETTER_INGRESS_TOKEN='a'.repeat(64);calls=[];assert.equal((await route.POST(req())).status,503);assert.equal(calls.length,0)});
 await check('preview denies legacy POST without forwarding',async()=>{assert.equal((await proxy.proxy({method:'POST'})).status,410)});
 await check('invalid newsletter blocked before RPC',async()=>{calls=[];assert.equal((await route.POST(req({consent:'off'}))).status,400);assert.equal(calls.length,0)});
 env.SWM_INLOCALE_CUTOVER='live';
-await check('live uses master only',async()=>{calls=[];assert.equal((await route.POST(req())).status,204);assert.equal(calls.length,1);assert.equal(calls[0].label,cut.masterUrl);assert.equal(calls[0].params.source_key.length,64)});
-await check('live without master secret fails closed',async()=>{delete env.SWM_MASTER_NEWSLETTER_KEY;calls=[];assert.equal((await route.POST(req())).status,503);assert.equal(calls.length,0)});
+await check('live uses master only',async()=>{calls=[];assert.equal((await route.POST(req())).status,204);assert.equal(calls.length,1);assert.equal(calls[0].label,cut.masterUrl);assert.equal(calls[0].params.source_key.length,64);assert.equal(calls[0].name,'inlocale_wm_newsletter_ingress');assert.equal(calls[0].params.ingress_token,'a'.repeat(64))});
+await check('live without master secret fails closed',async()=>{delete env.SWM_NEWSLETTER_INGRESS_TOKEN;calls=[];assert.equal((await route.POST(req())).status,503);assert.equal(calls.length,0)});
 await check('invalid public key rejected',()=>{env.SWM_MASTER_SUPABASE_PUBLISHABLE_KEY='sb_secret_fake';assert.equal(cut.masterPublicConfig(),null)});
 await check('wrong mode fails closed',()=>{env.SWM_INLOCALE_CUTOVER='typo';assert.throws(()=>cfg.supabaseConfig())});
 console.log(n+' tests passed; simulated RPCs only');

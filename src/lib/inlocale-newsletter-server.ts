@@ -1,10 +1,9 @@
 import "server-only";
-import { cutoverMode, masterUrl } from "./inlocale-cutover";
+import { cutoverMode, masterPublicConfig } from "./inlocale-cutover";
 
 export function masterNewsletterConfig() {
   if (cutoverMode() !== "live") return null;
-  const key = process.env.SWM_MASTER_NEWSLETTER_KEY?.trim();
-  // This credential is used exclusively by the server newsletter route.
-  return key && key.startsWith("sb_secret_") ? { url: masterUrl, key } : null;
+  const connection = masterPublicConfig();
+  const token = process.env.SWM_NEWSLETTER_INGRESS_TOKEN?.trim();
+  return connection && token && /^[0-9a-f]{64}$/.test(token) ? { ...connection, token } : null;
 }
-

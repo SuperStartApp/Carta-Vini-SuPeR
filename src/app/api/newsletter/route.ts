@@ -59,16 +59,17 @@ export async function POST(request: Request) {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
     global: { fetch: (input, options) => fetch(input, { ...options, cache: "no-store" }) },
   }) : null;
-  const secret = mode === "off" ? process.env.SWM_SUPABASE_ADMIN_KEY?.trim() : target?.key;
+  const secret = mode === "off" ? process.env.SWM_SUPABASE_ADMIN_KEY?.trim() : target?.token;
   if (!db || !secret) return reply(503);
   const forwarded = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for") : null;
   const ip = forwarded && isIP(forwarded) ? forwarded : "unknown";
   const source = createHmac("sha256", secret).update(`swm-newsletter:${slug}:${ip}`).digest("hex");
-  const { data, error } = await db.rpc("swm_newsletter_subscribe", {
+  const { data, error } = await db.rpc(mode === "live" ? "inlocale_wm_newsletter_ingress" : "swm_newsletter_subscribe", {
+    ...(target ? { ingress_token: target.token } : {}),
     target_slug: slug, submitted_email: email, submitted_language: language, accepted: true,
     displayed_version: version, displayed_privacy_url: privacyUrl, source_key: source,
   });
-  if (error) return reply(503);
+  if (error || data === "denied") return reply(503);
   if (data === "received") return reply(204);
   if (data === "limited") return reply(429);
   return reply(data === "invalid" ? 400 : 409);
