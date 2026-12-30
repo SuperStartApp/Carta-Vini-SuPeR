@@ -5,17 +5,29 @@ import Link from "next/link";
 import {
   Wine, Utensils, Martini, Smartphone,
   CalendarDays, Mail, ArrowRight, Check,
-  QrCode, Globe, Printer, FileSpreadsheet
+  QrCode, Globe, Printer, FileSpreadsheet, Wallet, ShoppingBasket, ClipboardCheck, NotebookPen, Bell, ChartNoAxesCombined, LayoutDashboard, MapPin, Phone
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "SuPeR Wine & Menu | Carta vini e menù digitali",
+  title: "Carta vini digitale, menù QR e gestionale ristorazione | SuPeR",
   description:
-    "La tua cantina, a portata di click. Carte vini, menù digitali e strumenti professionali per la ristorazione.",
+    "Carta vini digitale, menù QR e gestionale modulare InLocale: cantina, turni, cassa, acquisti e organizzazione del ristorante. Scopri le demo SuPeR.",
 };
 
 const demo = "/r/vino-vero-cucina-sincera";
 const contact = "https://wa.me/393934533500";
+const managementDemo = "/demo";
+const login = "https://inlocale.superstart.it/";
+const modules = [
+  { icon: Wine, name: "InCantina", text: "Giacenze, prezzi al calice, disponibilità e sottoscorta, con aggiornamento manuale." },
+  { icon: CalendarDays, name: "InTurno", text: "Organizza i turni, monitora le presenze e consulta il calendario del personale." },
+  { icon: Wallet, name: "InCassa", text: "Chiusure quotidiane, incassi e quadrature, in un unico spazio." },
+  { icon: ShoppingBasket, name: "InSpesa", text: "Acquisti, fornitori, richieste e riordino della cantina." },
+  { icon: ClipboardCheck, name: "InCheck", text: "Checklist di apertura, servizio e chiusura del locale." },
+  { icon: NotebookPen, name: "InDiario", text: "Passaggi di consegne e comunicazioni operative tra i collaboratori." },
+  { icon: Bell, name: "InScadenza", text: "Promemoria e scadenze organizzati per sede." },
+  { icon: ChartNoAxesCombined, name: "InControllo", text: "Una panoramica degli indicatori gestionali per prendere decisioni consapevoli." },
+];
 
 const features = [
   {
@@ -40,8 +52,8 @@ const features = [
   },
   {
     icon: Smartphone,
-    title: "Smart Service",
-    text: "La tua carta sempre sotto controllo. Gestisci disponibilità, calici e abbinamenti direttamente dallo smartphone.",
+    title: "Gestione durante il servizio",
+    text: "Aggiorna disponibilità, prezzi e proposte al calice con i permessi del personale, dal gestionale InLocale.",
   },
   {
     icon: Mail,
@@ -121,16 +133,16 @@ export default function Home() {
               SuPeR
             </span>
             <span className="text-[10px] font-semibold uppercase tracking-[0.25em]">
-              Wine &amp; Menu
+              Wine &amp; Menu · InLocale
             </span>
           </Link>
           <nav className="flex flex-wrap items-center gap-5 text-sm">
             <a href="#funzionalita" className="hidden hover:text-[#781b37] sm:inline">
               Funzionalità
             </a>
-            <Link href="/servizio/login" className="hover:text-[#781b37]">
-              Smart Service
-            </Link>
+            <a href="#inlocale" className="hover:text-[#781b37]">InLocale</a>
+            <a href="#demo" className="hover:text-[#781b37]">Demo</a>
+            <a href={login} className="hover:text-[#781b37]">Area clienti</a>
             <a href={contact} className="font-semibold text-[#781b37]">
               Contattaci
             </a>
@@ -152,24 +164,20 @@ export default function Home() {
         <div className="relative mx-auto flex min-h-[650px] max-w-7xl items-center px-6 py-24 md:px-12 lg:min-h-[730px]">
           <div className="max-w-2xl text-white">
             <p className="mb-6 text-xs font-semibold uppercase tracking-[0.25em] text-[#e8d0b1]">
-              SuPeR Wine &amp; Menu · Ristorazione digitale
+              SuPeR Wine &amp; Menu · InLocale
             </p>
             <h1 className="font-serif text-5xl leading-[1.05] tracking-tight md:text-7xl">
-              La tua cantina,
-              <br />
-              a portata di click.
+              Dalla carta dei vini<br />alla gestione del<br className="hidden md:block" /> tuo locale.
             </h1>
             <p className="mt-7 max-w-lg text-lg leading-relaxed text-white/85">
-              Carta vini, menù digitali e strumenti professionali.
-              Un unico ecosistema per raccontare la tua offerta,
-              valorizzare il tuo locale e semplificare il servizio.
+              Carta vini, menù digitali e gestione della ristorazione. Un unico ecosistema, una sola credenziale per il personale, solo i moduli che ti servono.
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
-              <Link href={demo} className={primary}>
-                Esplora la demo <ArrowRight className="size-4" />
+              <Link href={managementDemo} className={primary}>
+                Esplora il gestionale <ArrowRight className="size-4" />
               </Link>
-              <a href="#funzionalita" className="inline-flex items-center justify-center rounded-sm border border-white/60 px-7 py-4 text-sm font-semibold text-white hover:bg-white/10">
-                Scopri le funzionalità
+              <a href="#demo" className="inline-flex items-center justify-center rounded-sm border border-white/60 px-7 py-4 text-sm font-semibold text-white hover:bg-white/10">
+                Scopri le demo
               </a>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs text-white/85">
@@ -193,14 +201,24 @@ export default function Home() {
           <div className="mx-auto mb-14 max-w-3xl text-center">
             <Eyebrow>Un unico ecosistema</Eyebrow>
             <h2 className="font-serif text-4xl tracking-tight md:text-5xl">
-              Molto più di una carta digitale.
+              Due anime. Un unico ecosistema.
             </h2>
             <p className="mt-5 leading-relaxed text-[#625b56]">
-              Ogni proposta del tuo locale trova il suo spazio,
-              con un’esperienza coerente e personalizzata per i tuoi ospiti.
+              Wine & Menu valorizza l’esperienza degli ospiti. InLocale organizza il lavoro di chi sta dietro le quinte.
             </p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mb-14 grid gap-5 md:grid-cols-2">
+            <a href="#wine-menu" className="group relative grid min-h-[250px] content-end overflow-hidden rounded-lg bg-[#312219] p-8 text-white">
+              <Image src="/marketing/wine-menu.webp.png" alt="" fill sizes="(min-width:768px) 50vw,100vw" className="object-cover opacity-45 transition group-hover:scale-105"/>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-black/20"/>
+              <div className="relative"><Wine className="mb-4 size-8"/><h3 className="font-serif text-3xl">SuPeR Wine &amp; Menu</h3><p className="mt-2 text-white/85">L’esperienza dei tuoi ospiti.</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">Scopri Wine &amp; Menu <ArrowRight className="size-4"/></span></div>
+            </a>
+            <a href="#inlocale" className="group relative grid min-h-[250px] content-end overflow-hidden rounded-lg bg-[#781b37] p-8 text-white">
+              <div className="absolute right-8 top-8 grid w-1/2 grid-cols-2 gap-3 opacity-35" aria-hidden="true">{[Wine,Wallet,CalendarDays,ShoppingBasket].map((Icon,i)=><div key={i} className="rounded-lg border border-white/50 bg-white/10 p-4"><Icon className="size-7"/></div>)}</div>
+              <div className="relative"><LayoutDashboard className="mb-4 size-8"/><h3 className="font-serif text-3xl">SuPeR InLocale</h3><p className="mt-2 text-white/85">L’organizzazione del tuo locale.</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">Scopri InLocale <ArrowRight className="size-4"/></span></div>
+            </a>
+          </div>
+          <div id="wine-menu" className="scroll-mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {features.map(({ icon: Icon, title, text }) => (
               <article key={title} className="rounded-sm border border-[#e5ded4] bg-[#faf8f4] p-8 transition hover:border-[#781b37]/50">
                 <Icon className="mb-6 size-8 text-[#781b37]" strokeWidth={1.4} />
@@ -245,22 +263,29 @@ export default function Home() {
         ]}
       />
 
-      {/* SMART SERVICE */}
-      <EditorialSection
-        eyebrow="SuPeR Smart Service"
-        title="Il controllo della carta. Anche durante il servizio."
-        description="Un’app dedicata ai professionisti della ristorazione. Intervieni sulla tua offerta direttamente dalla sala, senza interrompere il servizio."
-        image="/marketing/smart-service.webp.png"
-        alt="Applicazione SuPeR Smart Service per ristoratori"
-        items={[
-          "App installabile su smartphone",
-          "Disponibilità di vini, piatti e drink",
-          "Attivazione e sospensione delle proposte al calice",
-          "Gestione dei prezzi al calice con permessi dedicati",
-          "Aggiornamento degli abbinamenti",
-          "Accesso a più ristoranti con un unico account",
-        ]}
-      />
+      <section id="inlocale" className="scroll-mt-8 bg-[#f3eee6] px-6 py-24 md:px-12">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div>
+              <Eyebrow>SuPeR InLocale</Eyebrow>
+              <h2 className="font-serif text-4xl leading-tight md:text-5xl">Il locale sotto controllo. Senza complicarti la vita.</h2>
+              <p className="mt-6 text-lg leading-relaxed text-[#625b56]">La carta digitale e l’organizzazione quotidiana si incontrano. Gestisci il servizio, le giacenze e il lavoro di squadra con un solo accesso. I moduli si attivano in base alle necessità di ogni locale.</p>
+              <ul className="mt-6 space-y-3 text-sm">{["Una credenziale, più sedi e permessi per il personale","Giacenze manuali e disponibilità in carta indipendenti","Attiva i moduli che ti servono, quando ti servono"].map(t=><li key={t} className="flex items-start gap-3"><Check className="size-5 shrink-0 text-[#781b37]"/>{t}</li>)}</ul>
+              <Link href={managementDemo} className={primary+" mt-8"}>Esplora la demo InLocale <ArrowRight className="size-4"/></Link>
+            </div>
+            <Link href={managementDemo} className="block rounded-2xl border border-[#e5ded4] bg-white p-5 shadow-xl sm:p-8" aria-label="Esplora la demo gestionale">
+              <div className="flex items-center justify-between gap-2 border-b border-[#e5ded4] pb-5"><div><p className="text-xl font-extrabold text-[#781b37]">SuPeR InLocale</p><p className="text-sm text-[#625b56]">SuPeR Osteria · DEMO</p></div><div className="rounded-full bg-[#f3eee6] px-3 py-1 text-xs"><MapPin className="mr-1 inline size-3"/>Roma Centro</div></div>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                {[{n:"12",l:"Referenze in cantina"},{n:"88",l:"Bottiglie in cantina"},{n:"5",l:"Sotto scorta o esaurite"},{n:"8",l:"Moduli InLocale"}].map(t=><div key={t.l} className="rounded-xl border border-[#e5ded4] p-4"><div className="font-serif text-3xl text-[#781b37]">{t.n}</div><div className="mt-2 text-xs text-[#625b56]">{t.l}</div></div>)}
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3">{modules.slice(0,4).map(({icon:Icon,name})=><div key={name} className="flex items-center gap-2 rounded-lg bg-[#faf8f4] p-3 text-sm font-semibold"><Icon className="size-5 text-[#781b37]"/>{name}</div>)}</div><p className="mt-5 text-center text-xs text-[#625b56]">Anteprima illustrativa · Esplora la demo interattiva</p>
+            </Link>
+          </div>
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {modules.map(({icon:Icon,name,text})=><article key={name} className="rounded-lg border border-[#e5ded4] bg-white p-6"><Icon className="mb-4 size-7 text-[#781b37]" strokeWidth={1.5}/><h3 className="font-serif text-2xl">{name}</h3><p className="mt-3 text-sm leading-relaxed text-[#625b56]">{text}</p></article>)}
+          </div>
+        </div>
+      </section>
 
       {/* ESPERIENZE */}
       <section className="bg-[#781b37] px-6 py-24 text-white md:px-12">
@@ -336,9 +361,9 @@ export default function Home() {
       </section>
 
       {/* DEMO */}
-      <section className="bg-[#f3eee6] px-6 py-24 md:px-12">
+      <section id="demo" className="scroll-mt-8 bg-[#f3eee6] px-6 py-24 md:px-12">
         <div className="mx-auto max-w-3xl text-center">
-          <Eyebrow>Enosteria · Esperienza dimostrativa</Eyebrow>
+          <Eyebrow>Due esperienze dimostrative</Eyebrow>
           <h2 className="font-serif text-4xl leading-tight md:text-6xl">
             Non te lo raccontiamo soltanto.
             <br />Te lo facciamo provare.
@@ -348,9 +373,10 @@ export default function Home() {
             consulta gli abbinamenti e vivi l’esperienza
             digitale dal punto di vista dei tuoi ospiti.
           </p>
-          <Link href={demo} className={`${primary} mt-9`}>
-            Entra in Enosteria <ArrowRight className="size-4" />
-          </Link>
+          <div className="mt-10 grid gap-5 text-left sm:grid-cols-2">
+            <article className="rounded-lg border border-[#e5ded4] bg-white p-7"><Utensils className="mb-4 size-8 text-[#781b37]"/><h3 className="font-serif text-2xl">Sono un ospite</h3><p className="mt-3 text-sm leading-relaxed text-[#625b56]">Vino Vero, Cucina Sincera: consulta menù, vini, drink e abbinamenti dal punto di vista del cliente.</p><Link href={demo} className={secondary+" mt-6 w-full"}>Apri la carta demo <ArrowRight className="size-4"/></Link></article>
+            <article className="rounded-lg border border-[#e5ded4] bg-white p-7"><LayoutDashboard className="mb-4 size-8 text-[#781b37]"/><h3 className="font-serif text-2xl">Sono un ristoratore</h3><p className="mt-3 text-sm leading-relaxed text-[#625b56]">SuPeR Osteria: esplora i moduli InLocale in sola lettura. Nessuna registrazione, solo dati dimostrativi.</p><Link href={managementDemo} className={primary+" mt-6 w-full"}>Apri il gestionale demo <ArrowRight className="size-4"/></Link></article>
+          </div>
         </div>
       </section>
 
@@ -359,7 +385,7 @@ export default function Home() {
         <div className="mx-auto max-w-3xl">
           <Eyebrow>Un progetto SuPeR</Eyebrow>
           <h2 className="font-serif text-4xl leading-tight md:text-5xl">
-            La tecnologia al servizio della tua passione.
+            Tu occupati dei tuoi ospiti. Al resto pensiamo insieme.
           </h2>
           <p className="mt-6 leading-relaxed text-[#625b56]">
             Per ristoranti, enoteche, bistrot e wine bar.
@@ -370,6 +396,7 @@ export default function Home() {
             <a href={contact} className={primary}>
               Parliamo del tuo locale
             </a>
+            <a href="tel:+393934533500" className={secondary}><Phone className="size-4"/> +39 393 453 3500</a>
             <a href="https://superstart.it" className={secondary}>
               Scopri SuPeR
             </a>
@@ -383,7 +410,7 @@ export default function Home() {
           <div>
             <p className="text-3xl font-extrabold">SuPeR</p>
             <p className="mt-2 text-xs uppercase tracking-[0.2em] text-white/60">
-              Wine &amp; Menu
+              Wine &amp; Menu · InLocale
             </p>
             <p className="mt-4 text-sm text-white/60">
               Un progetto di SuPeR · superstart.it
@@ -391,8 +418,9 @@ export default function Home() {
           </div>
           <div className="flex flex-wrap gap-6 text-sm text-white/80">
             <a href="mailto:info@superstart.it">Contatti</a>
-            <Link href="/servizio/login">Smart Service</Link>
-            <Link href="/admin">Area gestionale</Link>
+            <a href={contact}>WhatsApp +39 393 453 3500</a>
+            <a href={login}>Area clienti</a>
+            <Link href={managementDemo}>Demo InLocale</Link>
           </div>
         </div>
       </footer>
