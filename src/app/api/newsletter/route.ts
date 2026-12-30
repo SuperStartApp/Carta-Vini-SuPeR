@@ -1,5 +1,8 @@
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
+import { createClient } from "@supabase/supabase-js";
+import { cutoverMode } from "../../../lib/inlocale-cutover";
+import { masterNewsletterConfig } from "../../../lib/inlocale-newsletter-server";
 import { serviceAccountAdmin } from "../../../lib/service-account-admin";
 import { newsletterConsentVersion, newsletterEmail, newsletterPrivacyUrl } from "../../../lib/newsletter";
 
@@ -48,8 +51,15 @@ export async function POST(request: Request) {
     || (language !== "it" && language !== "en") || fields.get("consent") !== "on"
     || version !== newsletterConsentVersion || !newsletterPrivacyUrl(privacyUrl)) return reply(400);
 
-  const db = serviceAccountAdmin();
-  const secret = process.env.SWM_SUPABASE_ADMIN_KEY?.trim();
+  const mode = cutoverMode();
+  // Preview serves the new public data but never accepts a real subscription.
+  if (mode === "preview") return reply(503);
+  const target = mode === "live" ? masterNewsletterConfig() : null;
+  const db = mode === "off" ? serviceAccountAdmin() : target ? createClient(target.url, target.key, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+    global: { fetch: (input, options) => fetch(input, { ...options, cache: "no-store" }) },
+  }) : null;
+  const secret = mode === "off" ? process.env.SWM_SUPABASE_ADMIN_KEY?.trim() : target?.key;
   if (!db || !secret) return reply(503);
   const forwarded = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for") : null;
   const ip = forwarded && isIP(forwarded) ? forwarded : "unknown";
@@ -63,3 +73,4 @@ export async function POST(request: Request) {
   if (data === "limited") return reply(429);
   return reply(data === "invalid" ? 400 : 409);
 }
+

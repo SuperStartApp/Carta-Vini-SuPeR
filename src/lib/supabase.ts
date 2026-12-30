@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseConfig } from "./supabase-config";
 import { serviceCookie } from "./service";
+import { legacyEnabled, masterPublicConfig } from "./inlocale-cutover";
 
 export async function sessionClient(scope?: "service") {
   const config = supabaseConfig();
@@ -39,7 +40,7 @@ export async function requireAdmin() {
 }
 
 export function publicClient() {
-  const config = supabaseConfig();
+  const config = legacyEnabled() ? supabaseConfig() : masterPublicConfig();
   return config && createClient(config.url, config.key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }) },
@@ -50,3 +51,4 @@ export function records<T>(result: { data: unknown; error: { message: string } |
   if (result.error) throw new Error(result.error.message);
   return (result.data ?? []) as T[];
 }
+
